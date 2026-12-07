@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rest, Identity, or Artefact? Auditing What EEG Workload Classifiers Learn on STEW</title>
+<meta name="description" content="A pre-specified audit of EEG workload decoding on the STEW dataset: evaluation leakage, subject identity, artefact-prone features and class-balance effects of per-subject normalisation.">
+<meta property="og:title" content="Rest, Identity, or Artefact? Auditing What EEG Workload Classifiers Learn on STEW">
+<meta property="og:description" content="What do EEG workload classifiers actually learn on STEW? Mostly rest vs. task, at electrodes where artefacts live.">
+<style>
+  :root {
+    --paper: #f7f5f0;
+    --card: #ffffff;
+    --ink: #1c1d21;
+    --ink-2: #4a4d55;
+    --ink-3: #80838c;
+    --rule: #e2ded5;
+    --teal: #0f6e6a;
+    --teal-soft: #d6ebe8;
+    --blue: #3557a8;
+    --warm: #c4492b;
+    --warm-soft: #f6dfd6;
+    --gray: #9a9ca3;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--teal); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 720px; }
+
+  /* nav */
+  nav.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(247,245,240,.88); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 52px; overflow-x: auto; }
+  nav.top .brand { font-weight: 650; letter-spacing: .01em; white-space: nowrap; color: var(--ink); text-decoration: none; }
+  nav.top a.l { color: var(--ink-2); text-decoration: none; font-size: 14.5px; white-space: nowrap; }
+  nav.top a.l:hover { color: var(--teal); }
+  nav.top .spacer { flex: 1; }
+
+  /* hero */
+  header.hero { padding: 72px 0 40px; }
+  .kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); font-weight: 650; }
+  h1 {
+    font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 5.2vw, 56px);
+    line-height: 1.08; letter-spacing: -.01em; margin: 14px 0 18px; max-width: 18ch;
+  }
+  h1 em { font-style: italic; color: var(--warm); }
+  .authors { color: var(--ink-2); font-size: 15.5px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 550;
+    transition: background .15s, color .15s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: var(--teal); border-color: var(--teal); }
+  .btn svg { width: 16px; height: 16px; }
+
+  .lede { font-family: var(--serif); font-size: 21px; line-height: 1.5; color: var(--ink); margin: 36px 0 0; max-width: 40em; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; margin: 44px 0 10px; }
+  .stat { background: var(--card); padding: 22px 20px 20px; }
+  .stat .n { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--ink); }
+  .stat .n small { font-size: 20px; color: var(--ink-3); }
+  .stat .d { font-size: 14px; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+  @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+  /* sections */
+  section { padding: 64px 0 8px; }
+  .sec-head { display: grid; grid-template-columns: 64px 1fr; gap: 8px 18px; align-items: baseline; margin-bottom: 14px; }
+  .sec-num { font-family: var(--mono); font-size: 13px; color: var(--ink-3); padding-top: 6px; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; margin: 0; }
+  .sec-body { margin-left: 82px; }
+  @media (max-width: 760px) { .sec-head { grid-template-columns: 1fr; } .sec-body { margin-left: 0; } }
+  p { margin: 0 0 14px; }
+  .answer { font-family: var(--serif); font-size: 20px; line-height: 1.45; margin: 0 0 18px; }
+  .answer b { font-weight: 600; }
+  .muted { color: var(--ink-2); }
+  .tag { display: inline-block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 650; padding: 2px 8px; border-radius: 4px; vertical-align: middle; }
+  .tag.ok { background: var(--teal-soft); color: var(--teal); }
+  .tag.no { background: #ececec; color: var(--ink-2); }
+  .tag.part { background: var(--warm-soft); color: var(--warm); }
+
+  .figure { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 22px 16px; margin: 22px 0 8px; }
+  .figure svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .figure .cap { font-size: 14px; color: var(--ink-2); margin-top: 10px; line-height: 1.5; }
+  .figure .title { font-weight: 650; font-size: 15px; margin-bottom: 4px; }
+  .figure .sub { font-size: 13.5px; color: var(--ink-3); margin-bottom: 10px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+
+  .toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--paper); margin-bottom: 8px; }
+  .toggle button { border: 0; background: transparent; font: inherit; font-size: 13.5px; padding: 5px 13px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  svg text { font-family: var(--sans); fill: var(--ink-2); }
+  svg .axis line, svg .grid line { stroke: var(--rule); }
+  svg .lbl { font-size: 12px; }
+  svg .val { font-size: 12px; fill: var(--ink); font-weight: 600; }
+
+  /* recommendations */
+  ol.recs { list-style: none; padding: 0; margin: 18px 0 0; counter-reset: r; }
+  ol.recs li { counter-increment: r; position: relative; padding: 18px 0 18px 56px; border-top: 1px solid var(--rule); }
+  ol.recs li:last-child { border-bottom: 1px solid var(--rule); }
+  ol.recs li::before { content: counter(r, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: var(--mono); font-size: 14px; color: var(--teal); }
+  ol.recs b { font-weight: 650; }
+
+  pre { background: #16181d; color: #e8e6e1; padding: 18px 20px; border-radius: 12px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; margin: 14px 0; }
+  pre .c { color: #8b8f99; }
+  code { font-family: var(--mono); font-size: .9em; background: #ebe7de; padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+
+  table.exp { width: 100%; border-collapse: collapse; font-size: 15px; margin: 10px 0; }
+  table.exp td, table.exp th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.exp th { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
+  table.exp td:first-child { font-family: var(--mono); font-size: 13.5px; color: var(--teal); white-space: nowrap; }
+
+  footer { margin-top: 80px; padding: 34px 0 60px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 14px; }
+  footer a { color: var(--ink-2); }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#">STEW Shortcut Audit</a>
+    <a class="l" href="#regimes">Evaluation</a>
+    <a class="l" href="#identity">Identity</a>
+    <a class="l" href="#artefacts">Artefacts</a>
+    <a class="l" href="#normalisation">Normalisation</a>
+    <a class="l" href="#recommendations">Recommendations</a>
+    <a class="l" href="#code">Code</a>
+    <span class="spacer"></span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">ICPRAM 2027 · Submission</div>
+    <h1>Rest, Identity, or <em>Artefact?</em> Auditing what EEG workload classifiers learn on STEW</h1>
+    <div class="authors">Anonymous Author(s)</div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ImSpxrsh/stew-shortcut-audit/blob/main/paper/main.pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Paper (PDF)
+      </a>
+      <a class="btn" href="https://github.com/ImSpxrsh/stew-shortcut-audit">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="#code">Reproduce</a>
+    </div>
+    <p class="lede">STEW is a popular benchmark for EEG workload classification, with reported accuracies anywhere from chance to above 0.99. We ran a pre-specified audit of what classifiers actually pick up there. Across subjects they decode <em>rest vs. task</em>, mostly from electrodes where eye and muscle artefacts are strongest, and find nothing about workload ratings beyond that.</p>
+
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><div class="n">0.96</div><div class="d">accuracy identifying which of 48 subjects a single 2-s window came from</div></div>
+      <div class="stat" role="listitem"><div class="n">6–17<small> pts</small></div><div class="d">accuracy lost moving from random window splits to leave-one-subject-out</div></div>
+      <div class="stat" role="listitem"><div class="n">48<small>/48</small></div><div class="d">held-out folds where nested selection picked the same two channels, F8 and O2</div></div>
+      <div class="stat" role="listitem"><div class="n">−5–6<small> pts</small></div><div class="d">balanced accuracy lost by test-stream normalisation once classes are imbalanced</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="setup">
+    <div class="sec-head"><div class="sec-num">00</div><h2>The setup</h2></div>
+    <div class="sec-body narrow">
+      <p>STEW contains EEG from <b>48 subjects</b> recorded with a 14-channel Emotiv EPOC headset at 128 Hz: 2.5 minutes at rest, then 2.5 minutes from the end of the SIMKAP multitasking test, always in that order and about 15 minutes apart. Each subject rated their workload from 1 to 9 after each block.</p>
+      <p>That design leaves at least three ways to “decode workload” without decoding workload: <b>recognising the subject or recording</b>, picking up <b>eye and muscle activity</b> that differs between sitting still and doing a visual search task with a mouse, and <b>normalisation that leaks the class balance</b>, since every subject is exactly half rest and half task.</p>
+      <p class="muted">We fixed hypotheses, decision rules, features, models and hyperparameters before running the confirmatory analyses. Every result is per subject, with 95% bootstrap CIs (10,000 resamples), Wilcoxon signed-rank tests and Holm correction.</p>
+    </div>
+  </section>
+
+  <section id="regimes">
+    <div class="sec-head"><div class="sec-num">01</div><h2>How much does the split matter?</h2></div>
+    <div class="sec-body">
+      <p class="answer narrow">Holding out whole subjects costs <b>6–17 points</b>. The most flexible model, gradient boosting, loses the most, which fits it exploiting recording-specific information.</p>
+      <div class="figure">
+        <div class="title">Rest vs. task accuracy by evaluation regime (E1)</div>
+        <div class="sub">Mean across 48 subjects. S1 random, overlapping windows · S2 random · S3 temporal split within recordings · S4 leave-one-subject-out</div>
+        <svg id="chart-e1" viewBox="0 0 860 360" role="img" aria-label="Line chart: accuracy falls from random splits to leave-one-subject-out for all models; BP-HGB falls from 0.93 to 0.77."></svg>
+        <div class="cap">EEGNet (dashed) was trained on a fixed, untuned schedule and behaves erratically; we treat it as exploratory. All shallow S2 vs. S4 drops: Holm p &lt; 10<sup>−7</sup>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="identity">
+    <div class="sec-head"><div class="sec-num">02</div><h2>Is it workload, or is it who you are?</h2></div>
+    <div class="sec-body">
+      <p class="answer narrow">One 2-s window identifies its subject out of 48 up to <b>96%</b> of the time. On the 3-level rating task, classifiers that do well on random splits fall <b>below a rule that only knows whether the window is rest or task</b> once subjects are held out.</p>
+      <div class="two">
+        <div class="figure">
+          <div class="title">Subject identification (48-way)</div>
+          <div class="sub">TS-LR · chance = 0.021</div>
+          <svg id="chart-id" viewBox="0 0 420 250" role="img" aria-label="Bar chart: subject identification is 0.96 within rest, 0.88 within task, and 0.25 to 0.29 across conditions."></svg>
+        </div>
+        <div class="figure">
+          <div class="title">Three-level workload rating</div>
+          <div class="sub">TS-LR · 45 subjects with ratings</div>
+          <svg id="chart-rating" viewBox="0 0 420 250" role="img" aria-label="Bar chart: rating accuracy is 0.72 on random splits and 0.96 for an identity oracle, but only 0.55 under LOSO, below the condition-aware baseline of 0.74."></svg>
+        </div>
+      </div>
+      <p class="narrow" style="margin-top:14px">The <b>identity oracle</b> never looks at workload. It only predicts which recording a window came from and returns that recording’s label, and it reaches 0.96 on random splits. On task recordings alone, LOSO accuracy (0.54–0.55) matches always predicting the most common rating (0.56). <span class="tag no">H2 not supported</span> under the pre-registered thresholds, but the identity route clearly exists.</p>
+    </div>
+  </section>
+
+  <section id="drift">
+    <div class="sec-head"><div class="sec-num">03</div><h2>Is it slow drift within a recording?</h2></div>
+    <div class="sec-body narrow">
+      <p class="answer">Mostly not. Classifying the first half of a recording against its second half under LOSO reaches only <b>0.50–0.53</b>.</p>
+      <p>For rest, no model beat chance after correction (max 0.523, p = 0.081); for task, only TS-LR did (0.530, p = 0.023). <span class="tag no">H3 not supported</span> This cannot rule out drift <i>between</i> the two blocks, which always run in the same order.</p>
+    </div>
+  </section>
+
+  <section id="artefacts">
+    <div class="sec-head"><div class="sec-num">04</div><h2>Where does the rest-vs-task signal live?</h2></div>
+    <div class="sec-body">
+      <p class="answer narrow">Fourteen artefact-prone features keep <b>79–94%</b> of the above-chance accuracy of all 70, against 64–65% for classic cortical theta/alpha. Two channels on their own, <b>F8 and O2</b>, nearly match the full model.</p>
+      <div class="two">
+        <div class="figure">
+          <div class="title">Feature subsets under LOSO (E4)</div>
+          <div class="sub">ART = delta/gamma at AF3, AF4, F7, F8, T7, T8 + 2 ocular proxies · CORT = theta/alpha at F3, F4, P7, P8, O1, O2</div>
+          <svg id="chart-e4" viewBox="0 0 420 270" role="img" aria-label="Bar chart: all features 0.75 and 0.77, artefact-prone 0.70 and 0.75, cortical 0.66 and 0.67."></svg>
+        </div>
+        <div class="figure">
+          <div class="title">Single-channel LOSO accuracy (E6)</div>
+          <div class="sub">BP-LR on each channel’s 5 band powers · hover a channel</div>
+          <svg id="chart-head" viewBox="0 0 420 300" role="img" aria-label="Head map of 14 Emotiv channels; F8 (0.70) and O2 (0.70) score highest, T7 (0.57) lowest."></svg>
+        </div>
+      </div>
+      <p class="narrow" style="margin-top:14px">An exploratory 2×2 follow-up shows <b>location matters more than frequency band</b>: lateral frontal/temporal sites beat cortical sites by 3.6–6.6 points, while the band pair barely matters. Gamma is strongest at every posterior channel, which fits saccadic spike potentials and muscle activity better than cortical workload. <span class="tag part">H4 supported for BP-HGB only</span></p>
+      <p class="narrow muted">We do not claim the signal is artefactual. We claim it sits where artefacts are, and a headset without EOG/EMG references cannot tell the two apart.</p>
+    </div>
+  </section>
+
+  <section id="normalisation">
+    <div class="sec-head"><div class="sec-num">05</div><h2>Does per-subject normalisation leak labels?</h2></div>
+    <div class="sec-body">
+      <p class="answer narrow">Yes. Normalising with the test stream’s own statistics works best when the stream is exactly 50/50, which every STEW subject is. Skew the stream to 10% or 90% task and balanced accuracy falls by <b>5–6 points</b>. A 30-s rest calibration is unaffected.</p>
+      <div class="figure">
+        <div class="toggle" role="group" aria-label="Model">
+          <button type="button" data-model="ts_lr" aria-pressed="true">TS-LR</button>
+          <button type="button" data-model="bp_lr" aria-pressed="false">BP-LR</button>
+        </div>
+        <div class="title">Balanced accuracy vs. task proportion of the test stream (E5)</div>
+        <div class="sub">Streams of 40 windows per held-out subject, 20 draws per proportion. Balanced accuracy should not depend on p.</div>
+        <svg id="chart-e5" viewBox="0 0 860 340" role="img" aria-label="Line chart: N1 (test-stream normalisation) peaks at p = 0.5 and drops by 5 to 6 points at p = 0.1 and 0.9, while N0 and N3 stay flat."></svg>
+        <div class="cap">For mean-centring, a stream with task fraction p has mean μ<sub>p</sub> = (1−p)μ<sub>rest</sub> + pμ<sub>task</sub>, so the shift μ<sub>p</sub> − μ<sub>0.5</sub> = (p − 0.5)(μ<sub>task</sub> − μ<sub>rest</sub>) lies right along the class difference. <span class="tag ok">H5 supported</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recommendations">
+    <div class="sec-head"><div class="sec-num">06</div><h2>Recommendations for STEW and other block-design datasets</h2></div>
+    <div class="sec-body narrow">
+      <ol class="recs">
+        <li><b>Report subject-disjoint accuracy</b> alongside any random split.</li>
+        <li><b>Compare rating results with condition-aware and task-only baselines.</b> On STEW, the condition alone reaches 0.74.</li>
+        <li><b>Report accuracy on artefact-prone vs. cortical features</b>, or record EOG and EMG.</li>
+        <li><b>Normalise with calibration data only</b>, or report accuracy across test-set class proportions.</li>
+        <li><b>When collecting new data, counterbalance block order and interleave conditions.</b></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="sec-head"><div class="sec-num">07</div><h2>Reproduce it</h2></div>
+    <div class="sec-body">
+      <p class="narrow">The <code>stew_audit</code> package implements every experiment. The pipeline needs Python ≥ 3.12 and <a href="https://docs.astral.sh/uv/">uv</a>. Download STEW from its original source and put the <code>subNN_lo.txt</code>/<code>subNN_hi.txt</code> files and <code>ratings.txt</code> under <code>data/STEW</code>.</p>
+<pre><code>git clone https://github.com/ImSpxrsh/stew-shortcut-audit
+cd stew-shortcut-audit
+uv sync
+uv run pytest                      <span class="c"># smoke tests on synthetic STEW-format data</span>
+
+uv run python run/pipeline/run_experiments.py --data-dir data/STEW --exp E1 E2 E3 E4 E5
+uv run python run/pipeline/run_experiments.py --data-dir data/STEW --exp E6 E6b
+uv run python run/pipeline/make_figures.py   <span class="c"># figures + LaTeX tables</span></code></pre>
+      <table class="exp">
+        <thead><tr><th>Exp.</th><th>Question</th><th>Module</th></tr></thead>
+        <tbody>
+          <tr><td>E1</td><td>Accuracy under four split protocols (random overlapping → LOSO)</td><td><code>exp_identity.run_e1</code></td></tr>
+          <tr><td>E2</td><td>Subject identification, rating task, identity oracle, baselines</td><td><code>exp_identity.run_e2</code></td></tr>
+          <tr><td>E3</td><td>First vs. second half of the same recording (drift)</td><td><code>exp_identity.run_e3</code></td></tr>
+          <tr><td>E4</td><td>All vs. artefact-prone vs. cortical band-power features</td><td><code>exp_shortcut.run_e4</code></td></tr>
+          <tr><td>E5</td><td>Normalisation under shifted test-stream class balance</td><td><code>exp_shortcut.run_e5</code></td></tr>
+          <tr><td>E6</td><td>Single-channel map and nested greedy channel selection</td><td><code>exp_channels.run_e6</code></td></tr>
+        </tbody>
+      </table>
+      <p class="narrow muted" style="margin-top:18px"><b>Limitations.</b> One dataset (48 male participants), one block per condition in a fixed order, artefact subsets that are proxies by location and band, untuned hyperparameters, and an EEGNet that trained poorly on its fixed schedule. Channel×band, location×band, EEGNet and no-normalisation comparisons are exploratory.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    STEW: Lim, Sourina &amp; Wang (2018). Code on <a href="https://github.com/ImSpxrsh/stew-shortcut-audit">GitHub</a>. Every number on this page comes from the paper’s pre-specified analysis.
+  </div>
+</footer>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const css = getComputedStyle(document.documentElement);
+  const C = name => css.getPropertyValue(name).trim();
+  const COL = { ts_lr: C("--teal"), bp_lr: C("--blue"), bp_hgb: C("--warm"), eegnet: C("--gray") };
+
+  function el(tag, attrs, parent, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+  /* ---------- E1 slope chart ---------- */
+  (function () {
+    const svg = document.getElementById("chart-e1");
+    const W = 860, H = 360, m = { l: 48, r: 120, t: 16, b: 38 };
+    const regimes = ["S1 random (overlap)", "S2 random", "S3 temporal", "S4 LOSO"];
+    const data = [
+      { k: "bp_hgb", name: "BP-HGB", v: [0.944, 0.930, 0.915, 0.765] },
+      { k: "ts_lr", name: "TS-LR", v: [0.842, 0.840, 0.826, 0.783] },
+      { k: "bp_lr", name: "BP-LR", v: [0.815, 0.815, 0.791, 0.748] },
+      { k: "eegnet", name: "EEGNet", v: [0.767, 0.706, 0.780, 0.682], dash: true },
+    ];
+    const x = i => m.l + 30 + i * ((W - m.l - m.r - 60) / 3);
+    const y = scale(0.65, 1.0, H - m.b, m.t);
+    const g = el("g", { class: "grid" }, svg);
+    [0.7, 0.8, 0.9, 1.0].forEach(v => {
+      el("line", { x1: m.l, x2: W - m.r + 20, y1: y(v), y2: y(v) }, g);
+      el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "lbl" }, svg, v.toFixed(1));
+    });
+    regimes.forEach((r, i) => el("text", { x: x(i), y: H - 12, "text-anchor": "middle", class: "lbl" }, svg, r));
+    // LOSO band
+    el("rect", { x: x(3) - 34, y: m.t, width: 68, height: H - m.b - m.t, fill: C("--teal-soft"), opacity: .45, rx: 8 }, svg);
+    data.forEach(d => {
+      const pts = d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+      el("polyline", { points: pts, fill: "none", stroke: COL[d.k], "stroke-width": d.dash ? 2 : 3, "stroke-dasharray": d.dash ? "6 5" : "none", "stroke-linejoin": "round" }, svg);
+      d.v.forEach((v, i) => {
+        const c = el("circle", { cx: x(i), cy: y(v), r: d.dash ? 4 : 5.5, fill: COL[d.k], stroke: "#fff", "stroke-width": 2 }, svg);
+        el("title", {}, c, `${d.name} · ${regimes[i]}: ${v.toFixed(3)}`);
+      });
+    });
+    // direct labels at right, de-overlapped
+    const ends = data.map(d => ({ d, y: y(d.v[3]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+    ends.forEach(e => {
+      const t = el("text", { x: x(3) + 44, y: e.y + 4, class: "val" }, svg, `${e.d.name} ${e.d.v[3].toFixed(2)}`);
+      t.style.fill = COL[e.d.k];
+    });
+    // drop annotation for HGB
+    const hx = (x(1) + x(3)) / 2 + 30;
+    el("text", { x: hx, y: y(0.86) - 6, "text-anchor": "middle", class: "lbl" }, svg, "−16.5 pts").style.fill = COL.bp_hgb;
+  })();
+
+  /* ---------- horizontal bar helper ---------- */
+  function hbars(id, rows, opts) {
+    const svg = document.getElementById(id);
+    const [W, H] = svg.getAttribute("viewBox").split(" ").slice(2).map(Number);
+    const m = { l: opts.left || 150, r: 46, t: 6, b: 26 };
+    const x = scale(opts.min, opts.max, m.l, W - m.r);
+    const bh = (H - m.t - m.b) / rows.length;
+    const g = el("g", { class: "grid" }, svg);
+    opts.ticks.forEach(v => {
+      el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g);
+      el("text", { x: x(v), y: H - 8, "text-anchor": "middle", class: "lbl" }, svg, opts.fmt ? opts.fmt(v) : v);
+    });
+    rows.forEach((r, i) => {
+      const yy = m.t + i * bh;
+      if (r.group) {
+        el("text", { x: 0, y: yy + bh * 0.62, class: "lbl", "font-weight": 650 }, svg, r.label).style.fill = C("--ink");
+        return;
+      }
+      el("text", { x: m.l - 10, y: yy + bh / 2 + 4, "text-anchor": "end", class: "lbl" }, svg, r.label);
+      const w = Math.max(0, x(r.v) - x(opts.min));
+      const rect = el("rect", { x: x(opts.min), y: yy + bh * 0.18, width: w, height: bh * 0.64, rx: 3, fill: r.color }, svg);
+      if (r.hatch) rect.setAttribute("fill", "url(#hatch-" + id + ")");
+      el("title", {}, rect, `${r.label}: ${r.v.toFixed(3)}`);
+      el("text", { x: x(r.v) + 6, y: yy + bh / 2 + 4, class: "val" }, svg, r.v.toFixed(2));
+    });
+    if (opts.chance != null) {
+      el("line", { x1: x(opts.chance), x2: x(opts.chance), y1: m.t, y2: H - m.b, stroke: C("--ink"), "stroke-dasharray": "3 4", "stroke-width": 1.2 }, svg);
+      el("text", { x: x(opts.chance) + 4, y: m.t + 10, class: "lbl" }, svg, opts.chanceLabel || "chance");
+    }
+    const defs = el("defs", {}, svg);
+    const pat = el("pattern", { id: "hatch-" + id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { width: 6, height: 6, fill: "#e9e7e2" }, pat);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: C("--gray"), "stroke-width": 2 }, pat);
+  }
+
+  hbars("chart-id", [
+    { label: "Within rest", v: 0.958, color: C("--teal") },
+    { label: "Within task", v: 0.879, color: C("--teal") },
+    { label: "Train rest → test task", v: 0.254, color: C("--gray") },
+    { label: "Train task → test rest", v: 0.288, color: C("--gray") },
+  ], { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], left: 150 });
+
+  hbars("chart-rating", [
+    { label: "Random split (S2)", v: 0.723, color: C("--warm") },
+    { label: "Identity oracle (S2)", v: 0.956, color: C("--warm") },
+    { label: "LOSO", v: 0.551, color: C("--ink") },
+    { label: "Condition-aware rule", v: 0.744, hatch: true },
+    { label: "Majority class", v: 0.467, hatch: true },
+  ], { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], left: 150 });
+
+  hbars("chart-e4", [
+    { group: true, label: "BP-LR" },
+    { label: "All (70)", v: 0.748, color: C("--ink") },
+    { label: "Artefact-prone (14)", v: 0.697, color: C("--warm") },
+    { label: "Cortical (12)", v: 0.661, color: C("--teal") },
+    { group: true, label: "BP-HGB" },
+    { label: "All (70)", v: 0.765, color: C("--ink") },
+    { label: "Artefact-prone (14)", v: 0.750, color: C("--warm") },
+    { label: "Cortical (12)", v: 0.670, color: C("--teal") },
+  ], { min: 0.5, max: 0.8, ticks: [0.5, 0.6, 0.7, 0.8], left: 150, chance: 0.5 });
+
+  /* ---------- Head map ---------- */
+  (function () {
+    const svg = document.getElementById("chart-head");
+    const acc = { AF3: .597, AF4: .601, F3: .587, F4: .587, F7: .668, F8: .700, FC5: .632, FC6: .658, O1: .680, O2: .696, P7: .633, P8: .620, T7: .566, T8: .593 };
+    const pos = { AF3: [-.27, .78], AF4: [.27, .78], F7: [-.7, .5], F8: [.7, .5], F3: [-.32, .47], F4: [.32, .47], FC5: [-.56, .2], FC6: [.56, .2], T7: [-.9, -.02], T8: [.9, -.02], P7: [-.68, -.52], P8: [.68, -.52], O1: [-.27, -.84], O2: [.27, -.84] };
+    const cx = 210, cy = 150, R = 118;
+    // nose + ears
+    el("path", { d: `M ${cx - 16} ${cy - R + 3} L ${cx} ${cy - R - 18} L ${cx + 16} ${cy - R + 3}`, fill: "none", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
+    el("ellipse", { cx: cx - R - 6, cy, rx: 8, ry: 22, fill: "none", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
+    el("ellipse", { cx: cx + R + 6, cy, rx: 8, ry: 22, fill: "none", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
+    el("circle", { cx, cy, r: R, fill: "#fbfaf7", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
+    const lo = 0.55, hi = 0.70;
+    const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const c0 = [236, 233, 225], c1 = [15, 110, 106];
+    const info = el("text", { x: cx, y: 296, "text-anchor": "middle", class: "lbl" }, svg, "F8 + O2 together: 0.737 vs. 0.748 for all 70 features");
+    Object.entries(pos).forEach(([ch, [px, py]]) => {
+      const t = Math.min(1, Math.max(0, (acc[ch] - lo) / (hi - lo)));
+      const rgb = mix(c0, c1, t);
+      const gx = cx + px * R, gy = cy - py * R;
+      const grp = el("g", { tabindex: 0, style: "cursor:default" }, svg);
+      const top = ch === "F8" || ch === "O2";
+      el("circle", { cx: gx, cy: gy, r: 19, fill: `rgb(${rgb})`, stroke: top ? C("--warm") : "#fff", "stroke-width": top ? 3 : 2 }, grp);
+      const tc = t > 0.55 ? "#fff" : C("--ink");
+      const a = el("text", { x: gx, y: gy - 1, "text-anchor": "middle", "font-size": 10.5, "font-weight": 650 }, grp, ch); a.style.fill = tc;
+      const b = el("text", { x: gx, y: gy + 11, "text-anchor": "middle", "font-size": 9.5 }, grp, acc[ch].toFixed(2)); b.style.fill = tc;
+      el("title", {}, grp, `${ch}: LOSO accuracy ${acc[ch].toFixed(3)}`);
+      const show = () => info.textContent = `${ch}: ${acc[ch].toFixed(3)} LOSO accuracy on its 5 band powers`;
+      grp.addEventListener("mouseenter", show); grp.addEventListener("focus", show);
+    });
+  })();
+
+  /* ---------- E5 line chart ---------- */
+  (function () {
+    const svg = document.getElementById("chart-e5");
+    const D = {
+      ts_lr: { N0: [.7775, .779, .7818, .7826, .7812], N1: [.7302, .7682, .7905, .7674, .7361], N3: [.7329, .7367, .738, .7361, .7374] },
+      bp_lr: { N0: [.7412, .7438, .7456, .7427, .7413], N1: [.7248, .7567, .7822, .7595, .7311], N3: [.7446, .7401, .747, .7461, .7479] },
+    };
+    const P = [0.1, 0.25, 0.5, 0.75, 0.9];
+    const NAMES = { N0: "N0 · no normalisation", N1: "N1 · test-stream statistics", N3: "N3 · 30-s rest calibration" };
+    const LC = { N0: C("--gray"), N1: C("--warm"), N3: C("--teal") };
+    const W = 860, H = 340, m = { l: 52, r: 210, t: 14, b: 44 };
+    const x = scale(0.1, 0.9, m.l + 10, W - m.r);
+    const y = scale(0.71, 0.80, H - m.b, m.t);
+    function draw(model) {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const g = el("g", { class: "grid" }, svg);
+      [0.72, 0.74, 0.76, 0.78, 0.80].forEach(v => {
+        el("line", { x1: m.l, x2: W - m.r + 10, y1: y(v), y2: y(v) }, g);
+        el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "lbl" }, svg, v.toFixed(2));
+      });
+      P.forEach(p => el("text", { x: x(p), y: H - 20, "text-anchor": "middle", class: "lbl" }, svg, p));
+      el("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle", class: "lbl" }, svg, "fraction of task windows in the test stream (p)");
+      el("line", { x1: x(0.5), x2: x(0.5), y1: m.t, y2: H - m.b, stroke: C("--ink-3"), "stroke-dasharray": "3 4" }, svg);
+      el("text", { x: x(0.5) + 6, y: m.t + 10, class: "lbl" }, svg, "STEW is always here");
+      const ends = [];
+      ["N0", "N3", "N1"].forEach(k => {
+        const v = D[model][k];
+        el("polyline", { points: v.map((a, i) => `${x(P[i])},${y(a)}`).join(" "), fill: "none", stroke: LC[k], "stroke-width": k === "N1" ? 3.5 : 2.5, "stroke-linejoin": "round" }, svg);
+        v.forEach((a, i) => {
+          const c = el("circle", { cx: x(P[i]), cy: y(a), r: 5, fill: LC[k], stroke: "#fff", "stroke-width": 2 }, svg);
+          el("title", {}, c, `${NAMES[k]} · p = ${P[i]}: ${a.toFixed(3)}`);
+        });
+        ends.push({ k, y: y(v[4]) });
+      });
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+      ends.forEach(e => { const t = el("text", { x: x(0.9) + 14, y: e.y + 4, class: "val" }, svg, NAMES[e.k]); t.style.fill = LC[e.k]; });
+      const n1 = D[model].N1, drop = ((n1[2] - Math.min(n1[0], n1[4])) * 100).toFixed(1);
+      el("text", { x: x(0.18), y: y(n1[0]) + 22, "text-anchor": "middle", class: "lbl" }, svg, `−${drop} pts`).style.fill = LC.N1;
+    }
+    draw("ts_lr");
+    document.querySelectorAll(".toggle button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".toggle button").forEach(o => o.setAttribute("aria-pressed", o === b));
+      draw(b.dataset.model);
+    }));
+  })();
+})();
+</script>
+</body>
+</html>
