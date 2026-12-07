@@ -20,12 +20,14 @@
     --blue: #3557a8;
     --warm: #c4492b;
     --warm-soft: #f6dfd6;
+    --gold: #c98a12;
     --gray: #9a9ca3;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--paper); color: var(--ink);
@@ -33,20 +35,21 @@
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--teal); }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
   .narrow { max-width: 720px; }
 
   /* nav */
   nav.top {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(247,245,240,.88); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(247,245,240,.9); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--rule);
   }
-  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 52px; overflow-x: auto; }
-  nav.top .brand { font-weight: 650; letter-spacing: .01em; white-space: nowrap; color: var(--ink); text-decoration: none; }
-  nav.top a.l { color: var(--ink-2); text-decoration: none; font-size: 14.5px; white-space: nowrap; }
-  nav.top a.l:hover { color: var(--teal); }
-  nav.top .spacer { flex: 1; }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 52px; overflow-x: auto; scrollbar-width: none; }
+  nav.top .brand { font-weight: 650; white-space: nowrap; color: var(--ink); text-decoration: none; }
+  nav.top a.l { color: var(--ink-3); text-decoration: none; font-size: 14.5px; white-space: nowrap; padding: 14px 0; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+  nav.top a.l:hover, nav.top a.l.active { color: var(--ink); }
+  nav.top a.l.active { border-bottom-color: var(--teal); }
+  .progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--teal); width: 0; }
 
   /* hero */
   header.hero { padding: 72px 0 40px; }
@@ -67,19 +70,30 @@
   .btn.primary { background: var(--ink); color: var(--paper); }
   .btn.primary:hover { background: var(--teal); border-color: var(--teal); }
   .btn svg { width: 16px; height: 16px; }
-
-  .lede { font-family: var(--serif); font-size: 21px; line-height: 1.5; color: var(--ink); margin: 36px 0 0; max-width: 40em; }
+  .lede { font-family: var(--serif); font-size: 21px; line-height: 1.5; margin: 36px 0 0; max-width: 40em; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+  .head3d-wrap { position: relative; }
+  canvas.head3d { width: 100%; aspect-ratio: 1 / 1; display: block; cursor: grab; touch-action: pan-y; }
+  canvas.head3d:active { cursor: grabbing; }
+  .head3d-cap { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 12px; color: var(--ink-3); pointer-events: none; }
+  .ribbon { margin-top: 52px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); position: relative; }
+  .ribbon canvas { width: 100%; height: 200px; display: block; }
+  .ribbon .tagline { position: absolute; right: 0; top: -22px; font-size: 11.5px; color: var(--ink-3); letter-spacing: .03em; }
+  .ribbon .rtoggle { position: absolute; left: 0; top: -40px; }
 
   /* stats */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; margin: 44px 0 10px; }
-  .stat { background: var(--card); padding: 22px 20px 20px; }
-  .stat .n { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--ink); }
+  .stat { background: var(--card); padding: 22px 20px 20px; text-decoration: none; color: inherit; transition: background .2s; }
+  .stat:hover { background: #fbfaf6; }
+  .stat .n { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
   .stat .n small { font-size: 20px; color: var(--ink-3); }
   .stat .d { font-size: 14px; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+  .stat .go { font-size: 12.5px; color: var(--teal); margin-top: 10px; font-weight: 600; }
   @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
 
   /* sections */
-  section { padding: 64px 0 8px; }
+  section { padding: 64px 0 8px; scroll-margin-top: 40px; }
   .sec-head { display: grid; grid-template-columns: 64px 1fr; gap: 8px 18px; align-items: baseline; margin-bottom: 14px; }
   .sec-num { font-family: var(--mono); font-size: 13px; color: var(--ink-3); padding-top: 6px; }
   h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; margin: 0; }
@@ -94,22 +108,77 @@
   .tag.no { background: #ececec; color: var(--ink-2); }
   .tag.part { background: var(--warm-soft); color: var(--warm); }
 
-  .figure { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 22px 16px; margin: 22px 0 8px; }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .figure { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 20px 22px 16px; margin: 22px 0 8px; }
   .figure svg { width: 100%; height: auto; display: block; overflow: visible; }
   .figure .cap { font-size: 14px; color: var(--ink-2); margin-top: 10px; line-height: 1.5; }
-  .figure .title { font-weight: 650; font-size: 15px; margin-bottom: 4px; }
-  .figure .sub { font-size: 13.5px; color: var(--ink-3); margin-bottom: 10px; }
+  .fig-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 18px; margin-bottom: 6px; }
+  .figure .title { font-weight: 650; font-size: 15px; margin-bottom: 2px; }
+  .figure .sub { font-size: 13.5px; color: var(--ink-3); }
+  .hint { font-size: 12.5px; color: var(--teal); font-weight: 600; letter-spacing: .01em; }
+  .hint::before { content: "↳ "; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
 
-  .toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--paper); margin-bottom: 8px; }
-  .toggle button { border: 0; background: transparent; font: inherit; font-size: 13.5px; padding: 5px 13px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
-  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  /* controls */
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--paper); flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; cursor: pointer; color: var(--ink-2); transition: background .15s, color .15s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .seg button:focus-visible, .chip:focus-visible, .copy:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--rule); background: var(--card); border-radius: 999px; padding: 4px 11px 4px 9px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink-2); transition: opacity .2s, border-color .2s; }
+  .chip .sw { width: 14px; height: 3px; border-radius: 2px; }
+  .chip.dash .sw { background-image: linear-gradient(90deg, currentColor 50%, transparent 50%) !important; background-size: 6px 3px; }
+  .chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+  .chips.focused .chip[aria-pressed="false"] { opacity: .45; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--ink) var(--fill,50%), var(--rule) var(--fill,50%)); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); margin-top: -8px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); }
+  input[type=range]:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+  .slider-row { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin: 6px 0 2px; }
+  .slider-row label { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
+  .slider-row output { font-family: var(--mono); font-size: 14px; min-width: 9ch; text-align: right; }
+
+  .readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .ro { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: #fcfbf8; }
+  .ro .k { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .ro .k i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .ro .v { font-family: var(--serif); font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .ro .dlt { font-size: 13px; font-family: var(--mono); }
+  .ro .dlt.bad { color: var(--warm); } .ro .dlt.flat { color: var(--ink-3); }
+  @media (max-width: 620px) { .readouts { grid-template-columns: 1fr; } }
 
   svg text { font-family: var(--sans); fill: var(--ink-2); }
-  svg .axis line, svg .grid line { stroke: var(--rule); }
+  svg .grid line { stroke: var(--rule); }
   svg .lbl { font-size: 12px; }
-  svg .val { font-size: 12px; fill: var(--ink); font-weight: 600; }
+  svg .val { font-size: 12px; fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  svg .series { transition: opacity .25s; }
+  svg .dim { opacity: .12; }
+  svg [data-tip] { cursor: pointer; }
+  svg .elec circle { transition: fill .45s ease, stroke .2s; }
+  svg .elec text { transition: fill .45s ease; pointer-events: none; }
+  svg .elec:hover circle.c, svg .elec:focus circle.c { stroke: var(--ink); }
+  svg .elec:focus { outline: none; }
+
+  #tip { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; background: var(--ink); color: #f2f0eb; font-size: 13px; line-height: 1.45; padding: 9px 11px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); max-width: 280px; opacity: 0; transition: opacity .12s; }
+  #tip.on { opacity: 1; }
+  #tip b { color: #fff; }
+  #tip .r { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+  #tip .ci { color: #a9acb4; font-size: 12px; }
+  #tip i.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+
+  .chan-detail .big { font-family: var(--serif); font-size: 34px; line-height: 1; }
+  .chan-detail .meta { font-size: 13.5px; color: var(--ink-2); margin: 6px 0 6px; min-height: 2.9em; }
+  .legend-grad { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); justify-content: center; margin-top: 2px; }
+  .legend-grad span.bar { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(196,73,43), rgb(238,235,228) 33%, rgb(15,110,106)); }
 
   /* recommendations */
   ol.recs { list-style: none; padding: 0; margin: 18px 0 0; counter-reset: r; }
@@ -117,171 +186,336 @@
   ol.recs li:last-child { border-bottom: 1px solid var(--rule); }
   ol.recs li::before { content: counter(r, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: var(--mono); font-size: 14px; color: var(--teal); }
   ol.recs b { font-weight: 650; }
+  ol.recs a { font-size: 13.5px; margin-left: 4px; }
 
+  .codewrap { position: relative; }
   pre { background: #16181d; color: #e8e6e1; padding: 18px 20px; border-radius: 12px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; margin: 14px 0; }
   pre .c { color: #8b8f99; }
+  .copy { position: absolute; top: 10px; right: 10px; border: 1px solid #3a3d45; background: #22252c; color: #cfd2d8; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .copy:hover { background: #2c3038; }
   code { font-family: var(--mono); font-size: .9em; background: #ebe7de; padding: 1px 5px; border-radius: 4px; }
   pre code { background: none; padding: 0; }
 
   table.exp { width: 100%; border-collapse: collapse; font-size: 15px; margin: 10px 0; }
   table.exp td, table.exp th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
   table.exp th { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
-  table.exp td:first-child { font-family: var(--mono); font-size: 13.5px; color: var(--teal); white-space: nowrap; }
+  table.exp td:first-child { font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+  table.exp td:first-child a { color: var(--teal); text-decoration: none; }
+
+  /* scroll-driven fly-through */
+  .dive { position: relative; height: 460vh; background: #0e0f12; color: #ece9e2; margin-top: 40px; }
+  .dive-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .dive canvas { width: 100%; height: 100%; display: block; }
+  .dive-cap { position: absolute; left: max(24px, calc((100vw - 1000px) / 2 + 24px)); bottom: 11vh; max-width: 400px; opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+  .dive-cap.on { opacity: 1; transform: none; }
+  .dive-cap .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #e8693f; }
+  .dive-cap h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; margin: 10px 0 10px; color: #f4f1ea; }
+  .dive-cap p { color: #a9acb4; font-size: 15.5px; margin: 0; }
+  .dive-rail { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+  .dive-rail span { width: 6px; height: 6px; border-radius: 50%; background: #3a3d45; transition: background .3s, transform .3s; }
+  .dive-rail span.on { background: #e8693f; transform: scale(1.5); }
+  .dive-hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #6f737c; transition: opacity .4s; }
+  @media (max-width: 700px) { .dive-cap { bottom: auto; top: 76px; } }
+
+  nav.top { counter-reset: nav; }
+  nav.top a.l { counter-increment: nav; }
+  nav.top a.l::before { content: counter(nav, decimal-leading-zero) " "; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-right: 2px; }
 
   footer { margin-top: 80px; padding: 34px 0 60px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 14px; }
   footer a { color: var(--ink-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    svg .elec circle, svg .elec text { transition: none; }
+  }
 </style>
 </head>
 <body>
+<div id="tip" role="tooltip"></div>
 
 <nav class="top" aria-label="Sections">
   <div class="wrap">
     <a class="brand" href="#">STEW Shortcut Audit</a>
     <a class="l" href="#regimes">Evaluation</a>
     <a class="l" href="#identity">Identity</a>
+    <a class="l" href="#drift">Drift</a>
     <a class="l" href="#artefacts">Artefacts</a>
     <a class="l" href="#normalisation">Normalisation</a>
     <a class="l" href="#recommendations">Recommendations</a>
     <a class="l" href="#code">Code</a>
-    <span class="spacer"></span>
   </div>
+  <div class="progress" id="progress"></div>
 </nav>
 
 <header class="hero">
   <div class="wrap">
+    <div class="hero-grid">
+    <div>
     <div class="kicker">ICPRAM 2027 · Submission</div>
     <h1>Rest, Identity, or <em>Artefact?</em> Auditing what EEG workload classifiers learn on STEW</h1>
     <div class="authors">Anonymous Author(s)</div>
     <div class="btns">
       <a class="btn primary" href="https://github.com/ImSpxrsh/stew-shortcut-audit/blob/main/paper/main.pdf">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
         Paper (PDF)
       </a>
       <a class="btn" href="https://github.com/ImSpxrsh/stew-shortcut-audit">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
         Code
       </a>
       <a class="btn" href="#code">Reproduce</a>
     </div>
+    </div>
+    <div class="head3d-wrap">
+      <canvas class="head3d" id="hero-head" role="img" aria-label="Rotating 3D head showing the 14 Emotiv EPOC electrodes; F8 and O2, the two channels nested selection always picks, are highlighted and linked."></canvas>
+      <div class="head3d-cap">14-channel Emotiv EPOC · drag to rotate</div>
+    </div>
+    </div>
     <p class="lede">STEW is a popular benchmark for EEG workload classification, with reported accuracies anywhere from chance to above 0.99. We ran a pre-specified audit of what classifiers actually pick up there. Across subjects they decode <em>rest vs. task</em>, mostly from electrodes where eye and muscle artefacts are strongest, and find nothing about workload ratings beyond that.</p>
 
-    <div class="stats" role="list">
-      <div class="stat" role="listitem"><div class="n">0.96</div><div class="d">accuracy identifying which of 48 subjects a single 2-s window came from</div></div>
-      <div class="stat" role="listitem"><div class="n">6–17<small> pts</small></div><div class="d">accuracy lost moving from random window splits to leave-one-subject-out</div></div>
-      <div class="stat" role="listitem"><div class="n">48<small>/48</small></div><div class="d">held-out folds where nested selection picked the same two channels, F8 and O2</div></div>
-      <div class="stat" role="listitem"><div class="n">−5–6<small> pts</small></div><div class="d">balanced accuracy lost by test-stream normalisation once classes are imbalanced</div></div>
+    <div class="ribbon">
+      <div class="seg rtoggle" role="group" aria-label="Simulated condition" id="ribbon-mode">
+        <button type="button" data-v="rest" aria-pressed="true">Rest</button>
+        <button type="button" data-v="task" aria-pressed="false">Task</button>
+      </div>
+      <div class="tagline">Simulated 14-channel EEG, illustration only</div>
+      <canvas id="ribbon" aria-label="Animated, simulated EEG traces for 14 channels. In task mode the lateral frontal and occipital channels show eye-movement and muscle-like activity."></canvas>
+    </div>
+
+    <div class="stats">
+      <a class="stat" href="#identity"><div class="n" data-count="0.96" data-dec="2">0.96</div><div class="d">accuracy identifying which of 48 subjects a single 2-s window came from</div><div class="go">Identity →</div></a>
+      <a class="stat" href="#regimes"><div class="n">6–17<small> pts</small></div><div class="d">accuracy lost moving from random window splits to leave-one-subject-out</div><div class="go">Evaluation →</div></a>
+      <a class="stat" href="#artefacts"><div class="n"><span data-count="48" data-dec="0">48</span><small>/48</small></div><div class="d">held-out folds where nested selection picked the same two channels, F8 and O2</div><div class="go">Channels →</div></a>
+      <a class="stat" href="#normalisation"><div class="n">−5–6<small> pts</small></div><div class="d">balanced accuracy lost by test-stream normalisation once classes are imbalanced</div><div class="go">Normalisation →</div></a>
     </div>
   </div>
 </header>
 
+<section class="dive" id="dive" aria-label="Scroll-driven fly-through: from the 14-electrode headset, through the brain, to the signals the classifiers actually use">
+  <div class="dive-sticky">
+    <canvas id="dive-canvas" aria-hidden="true"></canvas>
+    <div class="dive-cap" data-s="0"><div class="mono">01 · The headset</div><h3>14 electrodes, 48 people, one question.</h3><p>STEW records a consumer Emotiv EPOC at 128 Hz while people rest, then multitask. Can a classifier read their workload?</p></div>
+    <div class="dive-cap" data-s="1"><div class="mono">02 · Inside</div><h3>Workload should live in the cortex.</h3><p>Frontal theta and parietal alpha are the textbook markers. If classifiers read workload, this is where the information should come from.</p></div>
+    <div class="dive-cap" data-s="2"><div class="mono">03 · The edges</div><h3>But the signal sits where the eyes and muscles are.</h3><p>Artefact-prone features keep 79–94% of the above-chance accuracy. Nested selection picks F8, beside the eye, and O2 in all 48 folds.</p></div>
+    <div class="dive-cap" data-s="3"><div class="mono">04 · The data</div><h3>Rest vs. task, not workload.</h3><p>Across held-out subjects, classifiers separate rest from task at 0.75–0.78, and find nothing about workload ratings beyond that. Keep scrolling for the evidence.</p></div>
+    <div class="dive-rail" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="dive-hint">Scroll to dive in ↓</div>
+  </div>
+</section>
+
 <main class="wrap">
 
-  <section id="setup">
+  <section id="setup" class="reveal">
     <div class="sec-head"><div class="sec-num">00</div><h2>The setup</h2></div>
     <div class="sec-body narrow">
       <p>STEW contains EEG from <b>48 subjects</b> recorded with a 14-channel Emotiv EPOC headset at 128 Hz: 2.5 minutes at rest, then 2.5 minutes from the end of the SIMKAP multitasking test, always in that order and about 15 minutes apart. Each subject rated their workload from 1 to 9 after each block.</p>
       <p>That design leaves at least three ways to “decode workload” without decoding workload: <b>recognising the subject or recording</b>, picking up <b>eye and muscle activity</b> that differs between sitting still and doing a visual search task with a mouse, and <b>normalisation that leaks the class balance</b>, since every subject is exactly half rest and half task.</p>
-      <p class="muted">We fixed hypotheses, decision rules, features, models and hyperparameters before running the confirmatory analyses. Every result is per subject, with 95% bootstrap CIs (10,000 resamples), Wilcoxon signed-rank tests and Holm correction.</p>
+      <p class="muted">We fixed hypotheses, decision rules, features, models and hyperparameters before running the confirmatory analyses. Every result is per subject, with 95% bootstrap CIs (10,000 resamples), Wilcoxon signed-rank tests and Holm correction. <b>Hover or tap any chart</b> on this page for exact values and confidence intervals.</p>
     </div>
   </section>
 
-  <section id="regimes">
+  <section id="regimes" class="reveal">
     <div class="sec-head"><div class="sec-num">01</div><h2>How much does the split matter?</h2></div>
     <div class="sec-body">
       <p class="answer narrow">Holding out whole subjects costs <b>6–17 points</b>. The most flexible model, gradient boosting, loses the most, which fits it exploiting recording-specific information.</p>
       <div class="figure">
-        <div class="title">Rest vs. task accuracy by evaluation regime (E1)</div>
-        <div class="sub">Mean across 48 subjects. S1 random, overlapping windows · S2 random · S3 temporal split within recordings · S4 leave-one-subject-out</div>
+        <div class="fig-top">
+          <div>
+            <div class="title">Rest vs. task accuracy by evaluation regime (E1)</div>
+            <div class="sub">Mean and 95% CI across 48 subjects</div>
+          </div>
+          <div class="hint">Click a model to isolate it · hover a column</div>
+        </div>
+        <div class="chips" id="e1-chips"></div>
         <svg id="chart-e1" viewBox="0 0 860 360" role="img" aria-label="Line chart: accuracy falls from random splits to leave-one-subject-out for all models; BP-HGB falls from 0.93 to 0.77."></svg>
-        <div class="cap">EEGNet (dashed) was trained on a fixed, untuned schedule and behaves erratically; we treat it as exploratory. All shallow S2 vs. S4 drops: Holm p &lt; 10<sup>−7</sup>.</div>
+        <div class="cap"><b>S1</b> random, overlapping windows · <b>S2</b> random · <b>S3</b> train on the first 70% of each recording, test on the rest · <b>S4</b> leave one subject out. EEGNet (dashed) was trained on a fixed, untuned schedule and is exploratory. All shallow S2 vs. S4 drops: Holm p &lt; 10<sup>−7</sup>.</div>
       </div>
     </div>
   </section>
 
-  <section id="identity">
+  <section id="identity" class="reveal">
     <div class="sec-head"><div class="sec-num">02</div><h2>Is it workload, or is it who you are?</h2></div>
     <div class="sec-body">
       <p class="answer narrow">One 2-s window identifies its subject out of 48 up to <b>96%</b> of the time. On the 3-level rating task, classifiers that do well on random splits fall <b>below a rule that only knows whether the window is rest or task</b> once subjects are held out.</p>
+      <div class="controls" style="margin-top:4px">
+        <div class="seg" role="group" aria-label="Model for identity charts" id="e2-model">
+          <button type="button" data-v="ts" aria-pressed="true">TS-LR</button>
+          <button type="button" data-v="bp" aria-pressed="false">BP-LR</button>
+        </div>
+      </div>
       <div class="two">
         <div class="figure">
           <div class="title">Subject identification (48-way)</div>
-          <div class="sub">TS-LR · chance = 0.021</div>
-          <svg id="chart-id" viewBox="0 0 420 250" role="img" aria-label="Bar chart: subject identification is 0.96 within rest, 0.88 within task, and 0.25 to 0.29 across conditions."></svg>
+          <div class="sub">Chance = 0.021 · within-condition uses the temporal split</div>
+          <svg id="chart-id" viewBox="0 0 420 240" role="img" aria-label="Bar chart: subject identification is about 0.9 within a condition and 0.25 to 0.33 across conditions."></svg>
         </div>
         <div class="figure">
-          <div class="title">Three-level workload rating</div>
-          <div class="sub">TS-LR · 45 subjects with ratings</div>
-          <svg id="chart-rating" viewBox="0 0 420 250" role="img" aria-label="Bar chart: rating accuracy is 0.72 on random splits and 0.96 for an identity oracle, but only 0.55 under LOSO, below the condition-aware baseline of 0.74."></svg>
+          <div class="fig-top">
+            <div>
+              <div class="title">Three-level workload rating</div>
+              <div class="sub" id="rating-sub">45 subjects with ratings</div>
+            </div>
+            <div class="seg" role="group" aria-label="Rating recordings" id="e2-rec">
+              <button type="button" data-v="both" aria-pressed="true">Both</button>
+              <button type="button" data-v="task" aria-pressed="false">Task only</button>
+            </div>
+          </div>
+          <svg id="chart-rating" viewBox="0 0 420 240" role="img" aria-label="Bar chart: rating accuracy is 0.72 on random splits and 0.96 for an identity oracle, but only 0.55 under LOSO, below the condition-aware baseline of 0.74."></svg>
         </div>
       </div>
-      <p class="narrow" style="margin-top:14px">The <b>identity oracle</b> never looks at workload. It only predicts which recording a window came from and returns that recording’s label, and it reaches 0.96 on random splits. On task recordings alone, LOSO accuracy (0.54–0.55) matches always predicting the most common rating (0.56). <span class="tag no">H2 not supported</span> under the pre-registered thresholds, but the identity route clearly exists.</p>
+      <p class="narrow" style="margin-top:14px">The <b>identity oracle</b> never looks at workload. It only predicts which recording a window came from and returns that recording’s label, and it reaches 0.96 on random splits. Switch to <i>Task only</i>: with one label per subject, LOSO accuracy matches always predicting the most common rating. <span class="tag no">H2 not supported</span> under the pre-registered thresholds, but the identity route clearly exists.</p>
     </div>
   </section>
 
-  <section id="drift">
+  <section id="drift" class="reveal">
     <div class="sec-head"><div class="sec-num">03</div><h2>Is it slow drift within a recording?</h2></div>
-    <div class="sec-body narrow">
-      <p class="answer">Mostly not. Classifying the first half of a recording against its second half under LOSO reaches only <b>0.50–0.53</b>.</p>
-      <p>For rest, no model beat chance after correction (max 0.523, p = 0.081); for task, only TS-LR did (0.530, p = 0.023). <span class="tag no">H3 not supported</span> This cannot rule out drift <i>between</i> the two blocks, which always run in the same order.</p>
+    <div class="sec-body">
+      <p class="answer narrow">Mostly not. Classifying the first half of a recording against its second half under LOSO reaches only <b>0.50–0.53</b>.</p>
+      <div class="figure">
+        <div class="title">First half vs. second half of the same recording, LOSO (E3)</div>
+        <div class="sub">Mean accuracy across 48 subjects. Only TS-LR on task recordings beats chance after Holm correction.</div>
+        <svg id="chart-e3" viewBox="0 0 860 170" role="img" aria-label="Dot chart: all six model and condition combinations lie between 0.50 and 0.53, close to chance."></svg>
+      </div>
+      <p class="narrow"><span class="tag no">H3 not supported</span> This cannot rule out drift <i>between</i> the two blocks, which always run in the same order.</p>
     </div>
   </section>
 
-  <section id="artefacts">
+  <section id="artefacts" class="reveal">
     <div class="sec-head"><div class="sec-num">04</div><h2>Where does the rest-vs-task signal live?</h2></div>
     <div class="sec-body">
       <p class="answer narrow">Fourteen artefact-prone features keep <b>79–94%</b> of the above-chance accuracy of all 70, against 64–65% for classic cortical theta/alpha. Two channels on their own, <b>F8 and O2</b>, nearly match the full model.</p>
-      <div class="two">
-        <div class="figure">
-          <div class="title">Feature subsets under LOSO (E4)</div>
-          <div class="sub">ART = delta/gamma at AF3, AF4, F7, F8, T7, T8 + 2 ocular proxies · CORT = theta/alpha at F3, F4, P7, P8, O1, O2</div>
-          <svg id="chart-e4" viewBox="0 0 420 270" role="img" aria-label="Bar chart: all features 0.75 and 0.77, artefact-prone 0.70 and 0.75, cortical 0.66 and 0.67."></svg>
+      <div class="figure">
+        <div class="fig-top">
+          <div>
+            <div class="title">Feature subsets under LOSO (E4)</div>
+            <div class="sub">ART = delta/gamma at AF3, AF4, F7, F8, T7, T8 + 2 ocular proxies · CORT = theta/alpha at F3, F4, P7, P8, O1, O2</div>
+          </div>
+          <div class="seg" role="group" aria-label="Model for feature subsets" id="e4-model">
+            <button type="button" data-v="bp_lr" aria-pressed="true">BP-LR</button>
+            <button type="button" data-v="bp_hgb" aria-pressed="false">BP-HGB</button>
+          </div>
         </div>
-        <div class="figure">
-          <div class="title">Single-channel LOSO accuracy (E6)</div>
-          <div class="sub">BP-LR on each channel’s 5 band powers · hover a channel</div>
-          <svg id="chart-head" viewBox="0 0 420 300" role="img" aria-label="Head map of 14 Emotiv channels; F8 (0.70) and O2 (0.70) score highest, T7 (0.57) lowest."></svg>
-        </div>
+        <svg id="chart-e4" viewBox="0 0 860 170" role="img" aria-label="Bar chart: all features about 0.75, artefact-prone 0.70 to 0.75, cortical 0.66 to 0.67."></svg>
+        <div class="readouts" id="e4-ro"></div>
       </div>
-      <p class="narrow" style="margin-top:14px">An exploratory 2×2 follow-up shows <b>location matters more than frequency band</b>: lateral frontal/temporal sites beat cortical sites by 3.6–6.6 points, while the band pair barely matters. Gamma is strongest at every posterior channel, which fits saccadic spike potentials and muscle activity better than cortical workload. <span class="tag part">H4 supported for BP-HGB only</span></p>
+
+      <div class="figure">
+        <div class="fig-top">
+          <div>
+            <div class="title">Which channels carry it? Single-channel LOSO accuracy (E6)</div>
+            <div class="sub">BP-LR on one channel at a time. Below 0.5 = the effect flips direction across subjects.</div>
+          </div>
+          <div class="hint">Pick a band · click a channel</div>
+        </div>
+        <div class="seg" role="group" aria-label="Frequency band" id="band-seg" style="margin:6px 0 4px">
+          <button type="button" data-v="all" aria-pressed="true">All 5 bands</button>
+          <button type="button" data-v="0" aria-pressed="false">δ delta</button>
+          <button type="button" data-v="1" aria-pressed="false">θ theta</button>
+          <button type="button" data-v="2" aria-pressed="false">α alpha</button>
+          <button type="button" data-v="3" aria-pressed="false">β beta</button>
+          <button type="button" data-v="4" aria-pressed="false">γ gamma</button>
+        </div>
+        <div class="two" style="align-items:center">
+          <div>
+            <div class="seg" role="group" aria-label="Head view" id="head-view" style="margin-bottom:6px">
+              <button type="button" data-v="2d" aria-pressed="false">2D map</button>
+              <button type="button" data-v="3d" aria-pressed="true">3D head</button>
+            </div>
+            <svg id="chart-head" viewBox="0 0 420 300" role="group" aria-label="Head map of the 14 Emotiv channels coloured by leave-one-subject-out accuracy" hidden></svg>
+            <div class="head3d-wrap" id="head3d-wrap">
+              <canvas class="head3d" id="e6-head" role="img" aria-label="3D head with the 14 electrodes coloured by leave-one-subject-out accuracy; click an electrode to select it."></canvas>
+              <div class="head3d-cap">drag to rotate · click an electrode</div>
+            </div>
+            <div class="legend-grad"><span>0.40</span><span class="bar"></span><span>0.70</span></div>
+          </div>
+          <div class="chan-detail" aria-live="polite">
+            <div class="sub" style="margin-bottom:4px">Selected channel</div>
+            <div class="big" id="chan-name">F8</div>
+            <div class="meta" id="chan-meta"></div>
+            <svg id="chart-chan" viewBox="0 0 420 200" role="img" aria-label="Per-band accuracy for the selected channel"></svg>
+          </div>
+        </div>
+        <div class="cap">Nested greedy selection (inner LOSO on the 47 training subjects) picked <b>F8 and O2 in all 48 outer folds</b>. That pair reaches 0.737 [0.701, 0.773], against 0.748 for all 70 features (exploratory, Wilcoxon p = 0.62). Try <i>γ gamma</i>: every posterior channel lights up, which fits saccadic spike potentials and muscle activity better than cortical workload.</div>
+      </div>
+      <p class="narrow" style="margin-top:14px">An exploratory 2×2 follow-up shows <b>location matters more than frequency band</b>: lateral frontal/temporal sites beat cortical sites by 3.6–6.6 points, while the band pair barely matters. <span class="tag part">H4 supported for BP-HGB only</span></p>
       <p class="narrow muted">We do not claim the signal is artefactual. We claim it sits where artefacts are, and a headset without EOG/EMG references cannot tell the two apart.</p>
     </div>
   </section>
 
-  <section id="normalisation">
+  <section id="normalisation" class="reveal">
     <div class="sec-head"><div class="sec-num">05</div><h2>Does per-subject normalisation leak labels?</h2></div>
     <div class="sec-body">
       <p class="answer narrow">Yes. Normalising with the test stream’s own statistics works best when the stream is exactly 50/50, which every STEW subject is. Skew the stream to 10% or 90% task and balanced accuracy falls by <b>5–6 points</b>. A 30-s rest calibration is unaffected.</p>
+
       <div class="figure">
-        <div class="toggle" role="group" aria-label="Model">
-          <button type="button" data-model="ts_lr" aria-pressed="true">TS-LR</button>
-          <button type="button" data-model="bp_lr" aria-pressed="false">BP-LR</button>
+        <div class="fig-top">
+          <div>
+            <div class="title">Why it happens: a toy model</div>
+            <div class="sub">Two Gaussian classes, decision boundary learned on balanced training subjects. Illustration only, not STEW data.</div>
+          </div>
+          <div class="seg" role="group" aria-label="Centre the stream on" id="toy-mode">
+            <button type="button" data-v="n1" aria-pressed="true">Centre on stream mean (N1)</button>
+            <button type="button" data-v="n3" aria-pressed="false">Centre on rest calibration (N3)</button>
+          </div>
         </div>
-        <div class="title">Balanced accuracy vs. task proportion of the test stream (E5)</div>
-        <div class="sub">Streams of 40 windows per held-out subject, 20 draws per proportion. Balanced accuracy should not depend on p.</div>
-        <svg id="chart-e5" viewBox="0 0 860 340" role="img" aria-label="Line chart: N1 (test-stream normalisation) peaks at p = 0.5 and drops by 5 to 6 points at p = 0.1 and 0.9, while N0 and N3 stay flat."></svg>
-        <div class="cap">For mean-centring, a stream with task fraction p has mean μ<sub>p</sub> = (1−p)μ<sub>rest</sub> + pμ<sub>task</sub>, so the shift μ<sub>p</sub> − μ<sub>0.5</sub> = (p − 0.5)(μ<sub>task</sub> − μ<sub>rest</sub>) lies right along the class difference. <span class="tag ok">H5 supported</span></div>
+        <div class="slider-row">
+          <label for="toy-p">Task share of the test stream</label>
+          <input type="range" id="toy-p" min="0.05" max="0.95" step="0.01" value="0.5">
+          <output id="toy-p-out" for="toy-p">p = 0.50</output>
+        </div>
+        <svg id="chart-toy" viewBox="0 0 860 330" role="img" aria-label="Toy model: as the task share moves away from 0.5, centring on the stream mean pushes the minority-shifted class across the decision boundary, while centring on a rest calibration leaves accuracy unchanged."></svg>
+        <div class="cap" id="toy-cap"></div>
+      </div>
+
+      <div class="figure">
+        <div class="fig-top">
+          <div>
+            <div class="title">The real thing: balanced accuracy vs. task share of the test stream (E5)</div>
+            <div class="sub">LOSO; streams of 40 windows per held-out subject, 20 draws per p. Shaded: 95% CI. Balanced accuracy should not depend on p.</div>
+          </div>
+          <div class="seg" role="group" aria-label="Model" id="e5-model">
+            <button type="button" data-v="ts_lr" aria-pressed="true">TS-LR</button>
+            <button type="button" data-v="bp_lr" aria-pressed="false">BP-LR</button>
+          </div>
+        </div>
+        <div class="controls" style="margin:8px 0 2px">
+          <span class="sub">Test stream p =</span>
+          <div class="seg" role="group" aria-label="Task proportion" id="e5-p">
+            <button type="button" data-v="0" aria-pressed="true">0.10</button>
+            <button type="button" data-v="1" aria-pressed="false">0.25</button>
+            <button type="button" data-v="2" aria-pressed="false">0.50</button>
+            <button type="button" data-v="3" aria-pressed="false">0.75</button>
+            <button type="button" data-v="4" aria-pressed="false">0.90</button>
+          </div>
+        </div>
+        <svg id="chart-e5" viewBox="0 0 860 320" role="img" aria-label="Line chart: N1 (test-stream normalisation) peaks at p = 0.5 and drops by 5 to 6 points at p = 0.1 and 0.9, while N0 and N3 stay flat."></svg>
+        <div class="readouts" id="e5-ro"></div>
+        <div class="cap">For mean-centring, a stream with task share p has mean μ<sub>p</sub> = (1−p)μ<sub>rest</sub> + pμ<sub>task</sub>, so μ<sub>p</sub> − μ<sub>0.5</sub> = (p − 0.5)(μ<sub>task</sub> − μ<sub>rest</sub>): the shift lies right along the class difference. <span class="tag ok">H5 supported</span></div>
       </div>
     </div>
   </section>
 
-  <section id="recommendations">
+  <section id="recommendations" class="reveal">
     <div class="sec-head"><div class="sec-num">06</div><h2>Recommendations for STEW and other block-design datasets</h2></div>
     <div class="sec-body narrow">
       <ol class="recs">
-        <li><b>Report subject-disjoint accuracy</b> alongside any random split.</li>
-        <li><b>Compare rating results with condition-aware and task-only baselines.</b> On STEW, the condition alone reaches 0.74.</li>
-        <li><b>Report accuracy on artefact-prone vs. cortical features</b>, or record EOG and EMG.</li>
-        <li><b>Normalise with calibration data only</b>, or report accuracy across test-set class proportions.</li>
+        <li><b>Report subject-disjoint accuracy</b> alongside any random split. <a href="#regimes">See E1</a></li>
+        <li><b>Compare rating results with condition-aware and task-only baselines.</b> On STEW, the condition alone reaches 0.74. <a href="#identity">See E2</a></li>
+        <li><b>Report accuracy on artefact-prone vs. cortical features</b>, or record EOG and EMG. <a href="#artefacts">See E4</a></li>
+        <li><b>Normalise with calibration data only</b>, or report accuracy across test-set class proportions. <a href="#normalisation">See E5</a></li>
         <li><b>When collecting new data, counterbalance block order and interleave conditions.</b></li>
       </ol>
     </div>
   </section>
 
-  <section id="code">
+  <section id="code" class="reveal">
     <div class="sec-head"><div class="sec-num">07</div><h2>Reproduce it</h2></div>
     <div class="sec-body">
       <p class="narrow">The <code>stew_audit</code> package implements every experiment. The pipeline needs Python ≥ 3.12 and <a href="https://docs.astral.sh/uv/">uv</a>. Download STEW from its original source and put the <code>subNN_lo.txt</code>/<code>subNN_hi.txt</code> files and <code>ratings.txt</code> under <code>data/STEW</code>.</p>
-<pre><code>git clone https://github.com/ImSpxrsh/stew-shortcut-audit
+      <div class="codewrap">
+        <button class="copy" type="button" id="copy">Copy</button>
+<pre id="cmds"><code>git clone https://github.com/ImSpxrsh/stew-shortcut-audit
 cd stew-shortcut-audit
 uv sync
 uv run pytest                      <span class="c"># smoke tests on synthetic STEW-format data</span>
@@ -289,15 +523,16 @@ uv run pytest                      <span class="c"># smoke tests on synthetic ST
 uv run python run/pipeline/run_experiments.py --data-dir data/STEW --exp E1 E2 E3 E4 E5
 uv run python run/pipeline/run_experiments.py --data-dir data/STEW --exp E6 E6b
 uv run python run/pipeline/make_figures.py   <span class="c"># figures + LaTeX tables</span></code></pre>
+      </div>
       <table class="exp">
         <thead><tr><th>Exp.</th><th>Question</th><th>Module</th></tr></thead>
         <tbody>
-          <tr><td>E1</td><td>Accuracy under four split protocols (random overlapping → LOSO)</td><td><code>exp_identity.run_e1</code></td></tr>
-          <tr><td>E2</td><td>Subject identification, rating task, identity oracle, baselines</td><td><code>exp_identity.run_e2</code></td></tr>
-          <tr><td>E3</td><td>First vs. second half of the same recording (drift)</td><td><code>exp_identity.run_e3</code></td></tr>
-          <tr><td>E4</td><td>All vs. artefact-prone vs. cortical band-power features</td><td><code>exp_shortcut.run_e4</code></td></tr>
-          <tr><td>E5</td><td>Normalisation under shifted test-stream class balance</td><td><code>exp_shortcut.run_e5</code></td></tr>
-          <tr><td>E6</td><td>Single-channel map and nested greedy channel selection</td><td><code>exp_channels.run_e6</code></td></tr>
+          <tr><td><a href="#regimes">E1</a></td><td>Accuracy under four split protocols (random overlapping → LOSO)</td><td><code>exp_identity.run_e1</code></td></tr>
+          <tr><td><a href="#identity">E2</a></td><td>Subject identification, rating task, identity oracle, baselines</td><td><code>exp_identity.run_e2</code></td></tr>
+          <tr><td><a href="#drift">E3</a></td><td>First vs. second half of the same recording (drift)</td><td><code>exp_identity.run_e3</code></td></tr>
+          <tr><td><a href="#artefacts">E4</a></td><td>All vs. artefact-prone vs. cortical band-power features</td><td><code>exp_shortcut.run_e4</code></td></tr>
+          <tr><td><a href="#normalisation">E5</a></td><td>Normalisation under shifted test-stream class balance</td><td><code>exp_shortcut.run_e5</code></td></tr>
+          <tr><td><a href="#artefacts">E6</a></td><td>Single-channel map and nested greedy channel selection</td><td><code>exp_channels.run_e6</code></td></tr>
         </tbody>
       </table>
       <p class="narrow muted" style="margin-top:18px"><b>Limitations.</b> One dataset (48 male participants), one block per condition in a fixed order, artefact subsets that are proxies by location and band, untuned hyperparameters, and an EEGNet that trained poorly on its fixed schedule. Channel×band, location×band, EEGNet and no-normalisation comparisons are exploratory.</p>
@@ -308,17 +543,20 @@ uv run python run/pipeline/make_figures.py   <span class="c"># figures + LaTeX t
 
 <footer>
   <div class="wrap">
-    STEW: Lim, Sourina &amp; Wang (2018). Code on <a href="https://github.com/ImSpxrsh/stew-shortcut-audit">GitHub</a>. Every number on this page comes from the paper’s pre-specified analysis.
+    STEW: Lim, Sourina &amp; Wang (2018), <i>IEEE TNSRE</i> 26(11). Code on <a href="https://github.com/ImSpxrsh/stew-shortcut-audit">GitHub</a>. Every number on this page comes from the paper’s analysis outputs; the toy model in Section 05 is an illustration.
   </div>
 </footer>
 
 <script>
 (function () {
+  "use strict";
   const NS = "http://www.w3.org/2000/svg";
   const css = getComputedStyle(document.documentElement);
-  const C = name => css.getPropertyValue(name).trim();
+  const C = n => css.getPropertyValue(n).trim();
+  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const COL = { ts_lr: C("--teal"), bp_lr: C("--blue"), bp_hgb: C("--warm"), eegnet: C("--gray") };
 
+  /* ---------- helpers ---------- */
   function el(tag, attrs, parent, text) {
     const n = document.createElementNS(NS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
@@ -327,185 +565,932 @@ uv run python run/pipeline/make_figures.py   <span class="c"># figures + LaTeX t
     return n;
   }
   const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const clear = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  const f3 = v => v.toFixed(3);
+  const ci = c => c ? `<span class="ci">95% CI [${c[0].toFixed(2)}, ${c[1].toFixed(2)}]</span>` : "";
 
-  /* ---------- E1 slope chart ---------- */
+  function tween(dur, fn, done) {
+    if (REDUCE || dur <= 0) { fn(1); if (done) done(); return; }
+    const t0 = performance.now();
+    (function step(t) {
+      const r = Math.min(1, (t - t0) / dur);
+      fn(1 - Math.pow(1 - r, 3));
+      if (r < 1) requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+  function inView(node, cb, threshold) {
+    if (!("IntersectionObserver" in window)) { cb(); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); cb(); } }), { threshold: threshold != null ? threshold : 0.25 });
+    io.observe(node);
+  }
+  function segmented(id, onChange) {
+    const root = document.getElementById(id);
+    root.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      root.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      onChange(b.dataset.v);
+    }));
+    return v => root.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", String(o.dataset.v === String(v))));
+  }
+
+  /* ---------- tooltip ---------- */
+  const tip = document.getElementById("tip");
+  function moveTip(e) {
+    const pad = 14, r = tip.getBoundingClientRect();
+    let x = e.clientX + pad, y = e.clientY + pad;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - pad;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+    tip.style.transform = `translate(${Math.max(4, x)}px, ${Math.max(4, y)}px)`;
+  }
+  function tipOn(node, html, onEnter, onLeave) {
+    node.setAttribute("data-tip", "");
+    node.addEventListener("pointerenter", e => { tip.innerHTML = typeof html === "function" ? html() : html; tip.classList.add("on"); moveTip(e); if (onEnter) onEnter(); });
+    node.addEventListener("pointermove", moveTip);
+    node.addEventListener("pointerleave", e => { if (e.pointerType === "touch") return; tip.classList.remove("on"); if (onLeave) onLeave(); });
+  }
+  document.addEventListener("pointerdown", e => { if (!e.target.closest || !e.target.closest("[data-tip]")) tip.classList.remove("on"); });
+  addEventListener("scroll", () => tip.classList.remove("on"), { passive: true });
+
+  /* ---------- 3D head (dependency-free canvas renderer) ---------- */
+  // Approximate 10-20 positions: [azimuth from nose, + = subject's right; elevation above the ear line], degrees.
+  const ELEC = { AF3: [-26, 26], AF4: [26, 26], F7: [-54, 4], F8: [54, 4], F3: [-36, 44], F4: [36, 44], FC5: [-68, 24], FC6: [68, 24],
+                 T7: [-92, 2], T8: [92, 2], P7: [-128, 6], P8: [128, 6], O1: [-160, 8], O2: [160, 8] };
+  const SHAPE = [0.9, 1.06, 1.0];
+  const sph = (ph, e, r = 1) => { ph *= Math.PI / 180; e *= Math.PI / 180; return [r * Math.cos(e) * Math.sin(ph) * SHAPE[0], r * Math.cos(e) * Math.cos(ph) * SHAPE[1], r * Math.sin(e) * SHAPE[2]]; };
+  const CLOUD = (function () {
+    const pts = [], N = 1500, ga = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const z = 1 - 2 * (i + .5) / N; if (z < -0.45) continue;
+      const r = Math.sqrt(1 - z * z), th = ga * i;
+      pts.push([Math.cos(th) * r * SHAPE[0], Math.sin(th) * r * SHAPE[1], z * SHAPE[2], 0]);
+    }
+    for (let i = 0; i < 60; i++) { // nose
+      const t = i / 60, a = (i * 2.4) % (2 * Math.PI), w = .1 * (1 - t);
+      pts.push([Math.cos(a) * w, SHAPE[1] + t * .2, -.12 + Math.sin(a) * w - t * .1, 1]);
+    }
+    for (const sx of [-1, 1]) for (let i = 0; i < 46; i++) { // ears
+      const a = i / 46 * 2 * Math.PI; pts.push([sx * (SHAPE[0] + .04), Math.cos(a) * .11 - .02, Math.sin(a) * .2 - .14, 1]);
+    }
+    return pts;
+  })();
+  function makeHead(canvas, o) {
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0;
+    let yaw = o.yaw != null ? o.yaw : 0.8, pitch = o.pitch != null ? o.pitch : 0.55;
+    let dragging = false, moved = 0, last = null, lastTouch = -1e9, visible = false, raf = 0, prevT = 0, hoverCh = null;
+    const elec = Object.entries(ELEC).map(([ch, [ph, e]]) => ({ ch, v: sph(ph, e, 1.01), ph: ph * .07 }));
+    let proj = [];
+    function resize() {
+      const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(performance.now());
+    }
+    function P(v) {
+      const ca = Math.cos(yaw), sa = Math.sin(yaw), cb = Math.cos(pitch), sb = Math.sin(pitch);
+      const x1 = v[0] * ca - v[1] * sa, y1 = v[0] * sa + v[1] * ca, z1 = v[2];
+      const y2 = y1 * cb + z1 * sb, z2 = -y1 * sb + z1 * cb;
+      const s = 3.6 / (3.6 - y2), R = Math.min(W, H) * (o.scale || .36);
+      return [W / 2 - x1 * R * s, H * .5 - z2 * R * s + R * .12, y2, s];
+    }
+    function draw(t) {
+      if (!W) return;
+      ctx.clearRect(0, 0, W, H);
+      // soft volume shading behind the scalp
+      const [cxp, cyp, , cs] = P([0, 0, .25]), RR = Math.min(W, H) * (o.scale || .36) * cs * 1.08;
+      const sh = ctx.createRadialGradient(cxp - RR * .3, cyp - RR * .35, RR * .1, cxp, cyp, RR);
+      sh.addColorStop(0, "rgba(255,255,255,.9)"); sh.addColorStop(.7, "rgba(232,228,219,.55)"); sh.addColorStop(1, "rgba(232,228,219,0)");
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(cxp, cyp, RR, 0, 7); ctx.fill();
+      // scalp cloud
+      for (const p of CLOUD) {
+        const [sx, sy, d, s] = P(p), k = (d + 1.1) / 2.2;
+        ctx.fillStyle = `rgba(28,29,33,${(p[3] ? .25 : .07) + .5 * k * k})`;
+        const r = (p[3] ? 1.5 : 1.25) * s;
+        ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
+      }
+      // F8–O2 arc
+      if (o.arc && o.arc()) {
+        const a = elec.find(e => e.ch === "F8").v, b = elec.find(e => e.ch === "O2").v;
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50, v = a.map((q, j) => q * (1 - u) + b[j] * u), n = Math.hypot(...v), lift = (1.02 + .22 * Math.sin(Math.PI * u)) / n;
+          const [sx, sy] = P(v.map(q => q * lift)); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+        }
+        ctx.strokeStyle = C("--warm"); ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = REDUCE ? 0 : -t * .03;
+        ctx.globalAlpha = .9; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      }
+      // electrodes, back to front
+      proj = elec.map(e => ({ e, p: P(e.v) })).sort((a, b) => a.p[2] - b.p[2]);
+      const sel = o.selected ? o.selected() : null;
+      for (const { e, p } of proj) {
+        const [sx, sy, d, s] = p, front = d > -.15, hot = o.hot && o.hot(e.ch);
+        let r = (o.r || 8) * s;
+        if (o.pulse && hot && !REDUCE) r *= 1 + .12 * Math.sin(t * .005 + e.ph);
+        ctx.globalAlpha = front ? 1 : .35;
+        if (hot) {
+          const g = ctx.createRadialGradient(sx, sy, r * .4, sx, sy, r * 2.6);
+          g.addColorStop(0, "rgba(196,73,43,.35)"); g.addColorStop(1, "rgba(196,73,43,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r * 2.6, 0, 7); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fillStyle = o.color(e.ch); ctx.fill();
+        ctx.lineWidth = hot ? 2.5 : 1.5; ctx.strokeStyle = hot ? C("--warm") : "#fff"; ctx.stroke();
+        if (e.ch === sel || e.ch === hoverCh) { ctx.beginPath(); ctx.arc(sx, sy, r + 4, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = C("--ink"); ctx.stroke(); }
+        if (front || e.ch === sel) {
+          ctx.font = `${hot || e.ch === sel ? 650 : 500} ${Math.round(11 * Math.min(1.15, s))}px ${C("--sans")}`;
+          ctx.fillStyle = C("--ink"); ctx.textAlign = "left";
+          const label = o.label ? o.label(e.ch) : e.ch;
+          ctx.fillText(label, sx + r + 4, sy + 4);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    function loop(t) {
+      raf = 0;
+      if (!visible) return;
+      const dt = Math.min(50, t - (prevT || t)); prevT = t;
+      if (o.auto && !dragging && t - lastTouch > 3000 && !REDUCE) yaw += dt * (o.speed || .00035);
+      draw(t);
+      raf = requestAnimationFrame(loop);
+    }
+    function start() { if (!raf && !REDUCE) raf = requestAnimationFrame(loop); }
+    function pick(e) {
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      let best = null, bd = 22;
+      for (const { e: el2, p } of proj) { const dd = Math.hypot(p[0] - mx, p[1] - my) - (p[2] < -.15 ? 6 : 0); if (dd < bd) { bd = dd; best = el2.ch; } }
+      return best;
+    }
+    canvas.addEventListener("pointerdown", e => { if (o.stopOnInteract) o.auto = false; dragging = true; moved = 0; last = [e.clientX, e.clientY]; lastTouch = performance.now(); canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", e => {
+      if (dragging) {
+        const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy); last = [e.clientX, e.clientY];
+        yaw += dx * .01; pitch = Math.max(-.35, Math.min(1.3, pitch + dy * .008)); lastTouch = performance.now();
+        tip.classList.remove("on"); if (REDUCE) draw(0); return;
+      }
+      lastTouch = performance.now(); // pause auto-rotation while hovering
+      const ch = pick(e);
+      if (ch !== hoverCh) { hoverCh = ch; if (REDUCE) draw(0); }
+      canvas.style.cursor = ch ? "pointer" : "";
+      if (ch && o.tip) { tip.innerHTML = o.tip(ch); tip.classList.add("on"); moveTip(e); } else tip.classList.remove("on");
+    });
+    canvas.addEventListener("pointerup", e => { dragging = false; if (moved < 5) { const ch = pick(e); if (ch && o.onPick) o.onPick(ch); if (ch && o.tip) { tip.innerHTML = o.tip(ch); tip.classList.add("on"); moveTip(e); } } });
+    canvas.addEventListener("pointerleave", () => { hoverCh = null; tip.classList.remove("on"); });
+    canvas.setAttribute("tabindex", "0");
+    canvas.setAttribute("data-tip", "");
+    canvas.addEventListener("keydown", e => {
+      const k = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key];
+      if (k) { e.preventDefault(); yaw += k[0]; pitch = Math.max(-.35, Math.min(1.3, pitch + k[1])); lastTouch = performance.now(); draw(performance.now()); }
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas); else addEventListener("resize", resize);
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(en => { visible = en.isIntersecting; if (visible) { prevT = 0; start(); } })).observe(canvas);
+    else { visible = true; start(); }
+    resize();
+    return { redraw: () => draw(performance.now()), resize };
+  }
+
+  /* ---------- page chrome: reveal, nav, progress, counters, copy ---------- */
+  document.querySelectorAll(".reveal").forEach(s => inView(s, () => s.classList.add("in"), 0));
+  const links = [...document.querySelectorAll("nav.top a.l")];
+  const secs = links.map(a => document.querySelector(a.getAttribute("href")));
+  const prog = document.getElementById("progress");
+  function onScroll() {
+    const y = scrollY + innerHeight * 0.35;
+    let idx = -1;
+    secs.forEach((s, i) => { if (s.offsetTop <= y) idx = i; });
+    links.forEach((a, i) => a.classList.toggle("active", i === idx));
+    const max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  document.querySelectorAll("[data-count]").forEach(n => {
+    const target = parseFloat(n.dataset.count), dec = +n.dataset.dec;
+    inView(n, () => tween(1100, k => n.textContent = (target * k).toFixed(dec)));
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    const txt = document.getElementById("cmds").innerText.split("\n").map(l => l.replace(/\s+#.*$/, "")).join("\n");
+    const done = () => { this.textContent = "Copied"; setTimeout(() => this.textContent = "Copy", 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => {}); else done();
+  });
+
+  /* ---------- reusable horizontal bars (keyed tweening) ---------- */
+  function Bars(svg, o) {
+    const [W, H] = svg.getAttribute("viewBox").split(" ").slice(2).map(Number);
+    const m = { l: o.left || 150, r: 52, t: o.top || 6, b: 24 };
+    const x = scale(o.min, o.max, m.l, W - m.r);
+    let prev = new Map();
+    return function update(rows) {
+      clear(svg);
+      const defs = el("defs", {}, svg);
+      const pat = el("pattern", { id: svg.id + "-hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+      el("rect", { width: 6, height: 6, fill: "#e9e7e2" }, pat);
+      el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: C("--gray"), "stroke-width": 2 }, pat);
+      const g = el("g", { class: "grid" }, svg);
+      o.ticks.forEach(v => {
+        el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g);
+        el("text", { x: x(v), y: H - 6, "text-anchor": "middle", class: "lbl" }, svg, v);
+      });
+      const bh = Math.min(o.maxBar || 44, (H - m.t - m.b) / rows.length);
+      const anims = [];
+      rows.forEach((r, i) => {
+        const yy = m.t + i * bh;
+        const grp = el("g", {}, svg);
+        el("rect", { x: 0, y: yy, width: W, height: bh, fill: "transparent" }, grp);
+        el("text", { x: m.l - 10, y: yy + bh / 2 + 4, "text-anchor": "end", class: "lbl" }, grp, r.label);
+        const bar = el("rect", { x: x(o.min), y: yy + bh * 0.2, width: 0, height: bh * 0.6, rx: 3, fill: r.hatch ? `url(#${svg.id}-hatch)` : r.color }, grp);
+        let wh = null;
+        if (r.ci) {
+          wh = el("g", { opacity: 0 }, grp);
+          el("line", { x1: x(r.ci[0]), x2: x(r.ci[1]), y1: yy + bh / 2, y2: yy + bh / 2, stroke: C("--ink"), "stroke-width": 1.3 }, wh);
+          [r.ci[0], r.ci[1]].forEach(c => el("line", { x1: x(c), x2: x(c), y1: yy + bh * 0.36, y2: yy + bh * 0.64, stroke: C("--ink"), "stroke-width": 1.3 }, wh));
+        }
+        const vx = x(r.ci ? Math.max(r.v, r.ci[1]) : r.v) + 7;
+        const val = el("text", { x: vx, y: yy + bh / 2 + 4, class: "val" }, grp, r.v.toFixed(2));
+        tipOn(grp, () => `<b>${r.label}</b><div class="r"><span>accuracy</span><span>${f3(r.v)}</span></div>${ci(r.ci)}${r.note ? `<div class="ci">${r.note}</div>` : ""}`);
+        const from = prev.has(r.label) ? prev.get(r.label) : o.min;
+        anims.push(k => {
+          const v = from + (r.v - from) * k;
+          bar.setAttribute("width", Math.max(0, x(v) - x(o.min)));
+          val.textContent = v.toFixed(2);
+          if (wh) wh.setAttribute("opacity", k);
+        });
+      });
+      if (o.chance != null) {
+        el("line", { x1: x(o.chance), x2: x(o.chance), y1: m.t - 2, y2: H - m.b, stroke: C("--ink"), "stroke-dasharray": "3 4", "stroke-width": 1.2 }, svg);
+        if (o.chanceLabel) el("text", { x: x(o.chance) + 5, y: H - m.b - 4, class: "lbl" }, svg, o.chanceLabel);
+      }
+      tween(650, k => anims.forEach(a => a(k)));
+      prev = new Map(rows.map(r => [r.label, r.v]));
+    };
+  }
+
+  /* ---------- hero 3D head ---------- */
+  (function () {
+    const SINGLE = { AF3: .597, AF4: .601, F3: .587, F4: .587, F7: .668, F8: .700, FC5: .632, FC6: .658, O1: .680, O2: .696, P7: .633, P8: .620, T7: .566, T8: .593 };
+    const hot = ch => ch === "F8" || ch === "O2";
+    makeHead(document.getElementById("hero-head"), {
+      auto: true, pulse: true, arc: () => true, hot, r: 7, scale: .37, yaw: 0.95, pitch: 0.36,
+      color: ch => hot(ch) ? C("--warm") : "rgb(15,110,106)",
+      tip: ch => `<b>${ch}</b><div class="r"><span>single-channel LOSO</span><span>${f3(SINGLE[ch])}</span></div>${hot(ch) ? '<div class="ci">Picked by nested selection in 48/48 folds</div>' : ""}`,
+    });
+  })();
+
+  /* ---------- simulated EEG ribbon (illustration) ---------- */
+  (function () {
+    const cv = document.getElementById("ribbon"), ctx = cv.getContext("2d");
+    const CH = ["AF3", "F7", "F3", "FC5", "T7", "P7", "O1", "O2", "P8", "T8", "FC6", "F4", "F8", "AF4"];
+    const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const ph = CH.map((_, i) => [0, 1, 2, 3, 4, 5].map(k => rnd(i, k) * 6.283));
+    const lateral = { F7: -1, F8: 1 }, blink = { AF3: 1, AF4: 1, F7: .5, F8: .5 }, post = { O1: 1, O2: 1, P7: .8, P8: .8 };
+    let W = 0, H = 0, mode = "rest", mix = 0, mixT = 0, visible = false, raf = 0;
+    function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); frame(performance.now()); }
+    function sig(i, t, k) {
+      const ch = CH[i], p = ph[i], tau = 2 * Math.PI;
+      const alphaAmp = (post[ch] ? 1.1 : .45) * (1 - .6 * k);
+      let v = alphaAmp * Math.sin(tau * 10.2 * t + p[0]) + .35 * Math.sin(tau * 5.5 * t + p[1]) + .25 * Math.sin(tau * 2.1 * t + p[2]) + .18 * Math.sin(tau * 21 * t + p[3]) + .12 * Math.sin(tau * 33 * t + p[4]);
+      if (k > 0) {
+        if (lateral[ch]) v += k * lateral[ch] * 1.7 * Math.tanh(4 * Math.sin(tau * .55 * t + 1.3));          // saccades (HEOG)
+        if (blink[ch]) { const m = ((t + .7) % 2.6) - 1.3; v += k * blink[ch] * 2.6 * Math.exp(-m * m / .012); } // blinks
+        if (post[ch]) v += k * post[ch] * .9 * Math.sin(tau * 38 * t + p[5]) * Math.sin(tau * 41.3 * t) * (.6 + .4 * Math.sin(tau * .35 * t)); // muscle / gamma
+      }
+      return v;
+    }
+    function frame(now) {
+      if (!W) return;
+      if (mixT) { const r = Math.min(1, (now - mixT) / 700); mix = mode === "task" ? r : 1 - r; if (r >= 1) mixT = 0; }
+      ctx.clearRect(0, 0, W, H);
+      const L = 40, rows = CH.length, rh = H / rows, t1 = (REDUCE ? 12 : now / 1000), span = 2.5;
+      ctx.font = `10.5px ${C("--mono")}`; ctx.textBaseline = "middle";
+      for (let i = 0; i < rows; i++) {
+        const ch = CH[i], hot = ch === "F8" || ch === "O2", yc = rh * (i + .5);
+        ctx.fillStyle = hot ? C("--warm") : C("--ink-3"); ctx.fillText(ch, 2, yc);
+        ctx.beginPath();
+        for (let px = 0; px <= W - L; px += 2) {
+          const t = t1 - span + px / (W - L) * span, y = yc - sig(i, t, mix) * rh * .26;
+          px ? ctx.lineTo(L + px, y) : ctx.moveTo(L, y);
+        }
+        ctx.strokeStyle = hot ? C("--warm") : "rgba(28,29,33,.5)"; ctx.lineWidth = hot ? 1.4 : 1; ctx.stroke();
+      }
+      const fade = ctx.createLinearGradient(L, 0, L + 60, 0);
+      fade.addColorStop(0, "rgba(247,245,240,1)"); fade.addColorStop(1, "rgba(247,245,240,0)");
+      ctx.fillStyle = fade; ctx.fillRect(L, 0, 60, H);
+    }
+    function loop(t) { raf = 0; if (!visible) return; frame(t); raf = requestAnimationFrame(loop); }
+    segmented("ribbon-mode", v => { mode = v; mixT = performance.now(); if (REDUCE) { mix = v === "task" ? 1 : 0; mixT = 0; frame(0); } });
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(cv); else addEventListener("resize", resize);
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (visible && !raf && !REDUCE) raf = requestAnimationFrame(loop); })).observe(cv);
+    resize();
+  })();
+
+  /* ---------- scroll-driven fly-through: head → through the brain → artefact sources → EEG ---------- */
+  (function () {
+    const sec = document.getElementById("dive"), cv = document.getElementById("dive-canvas"), ctx = cv.getContext("2d");
+    const caps = [...sec.querySelectorAll(".dive-cap")], dots = [...sec.querySelectorAll(".dive-rail span")], hint = sec.querySelector(".dive-hint");
+    let W = 0, H = 0, raf = 0, visible = false, prog = 0, stage = -1;
+    function resize() { const dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const BRAIN = [];
+    for (let i = 0; i < 3400; i++) {
+      const u = rnd() * 2 - 1, th = rnd() * 2 * Math.PI, r = Math.sqrt(1 - u * u);
+      let x = r * Math.cos(th), y = r * Math.sin(th), z = u;
+      if (z < -0.5) continue;
+      const fold = 1 + .07 * Math.sin(10 * x + 4 * z) * Math.cos(12 * y - 3 * z) + .04 * Math.sin(23 * y + 7 * x);
+      let px = x * .64 * fold, py = y * .82 * fold, pz = z * .55 * fold + .12;
+      px += Math.sign(px) * .035; if (Math.abs(px) < .07 && pz > .3) pz -= .06;
+      BRAIN.push([px, py, pz, rnd()]);
+    }
+    for (let i = 0; i < 420; i++) { // cerebellum
+      const u = rnd() * 2 - 1, th = rnd() * 2 * Math.PI, r = Math.sqrt(1 - u * u), f = 1 + .08 * Math.sin(30 * u);
+      BRAIN.push([r * Math.cos(th) * .34 * f, -.6 + r * Math.sin(th) * .2, -.3 + u * .15 * f, rnd()]);
+    }
+    const EYES = [[-.33, 1.0, -.32], [.33, 1.0, -.32]];
+    const MUSCLE = []; for (let i = 0; i < 260; i++) { const sx = i % 2 ? 1 : -1, a = rnd() * 1.2 - .2, b = rnd() * .5 - .1; MUSCLE.push([sx * .93 * Math.cos(b), Math.sin(a) * .55 + .1, .05 + b * .6]); }
+    const elec = Object.entries(ELEC).map(([ch, [ph, e]]) => ({ ch, v: sph(ph, e, 1.01) }));
+    const ORDER = ["AF3", "F7", "F3", "FC5", "T7", "P7", "O1", "O2", "P8", "T8", "FC6", "F4", "F8", "AF4"];
+    const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+    const seg = (t, a, b) => ease((t - a) / (b - a));
+    const lerp = (a, b, k) => a + (b - a) * k;
+
+    function sig(i, t) {
+      const ch = ORDER[i], tau = 2 * Math.PI, p = i * 1.7;
+      let v = .5 * Math.sin(tau * 10 * t + p) + .3 * Math.sin(tau * 5.3 * t + p * 2) + .2 * Math.sin(tau * 2 * t + p * 3) + .12 * Math.sin(tau * 23 * t + p);
+      if (ch === "F7" || ch === "F8") v += (ch === "F8" ? 1 : -1) * 1.5 * Math.tanh(4 * Math.sin(tau * .55 * t + 1.3));
+      if (ch === "AF3" || ch === "AF4") { const m = ((t + .7) % 2.6) - 1.3; v += 2.2 * Math.exp(-m * m / .012); }
+      if (ch === "O1" || ch === "O2" || ch === "P7" || ch === "P8") v += .9 * Math.sin(tau * 38 * t + p) * Math.sin(tau * 41.3 * t) * (.6 + .4 * Math.sin(tau * .35 * t));
+      return v;
+    }
+
+    function frame(now) {
+      const r = sec.getBoundingClientRect();
+      const target = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      prog += (target - prog) * (REDUCE ? 1 : .12);
+      const t = prog, time = now / 1000;
+      // camera path
+      let D;
+      if (t < .2) D = lerp(5.4, 2.7, seg(t, 0, .2));
+      else if (t < .46) D = lerp(2.7, .28, seg(t, .2, .46));
+      else if (t < .6) D = lerp(.28, 2.5, seg(t, .46, .6));
+      else D = lerp(2.5, 2.9, seg(t, .6, 1));
+      const narrow = W < 700;
+      const shift = seg(t, .72, .84);
+      const cx = narrow ? W / 2 : lerp(W / 2, W * .3, shift), cy = narrow ? lerp(H * .52, H * .3, shift) : lerp(H * .5, H * .38, shift);
+      const yaw = .9 + t * 2.4 + (REDUCE ? 0 : time * .05), pitch = lerp(.38, .15, seg(t, .2, .46)) + .2 * seg(t, .5, .6);
+      const ca = Math.cos(yaw), sa = Math.sin(yaw), cb = Math.cos(pitch), sb = Math.sin(pitch);
+      const RS = Math.min(W, H) * .95 * (narrow ? .8 : 1) * (narrow ? lerp(1, .7, shift) : 1);
+      function P(v) {
+        const x1 = v[0] * ca - v[1] * sa, y1 = v[0] * sa + v[1] * ca, z1 = v[2];
+        const y2 = y1 * cb + z1 * sb, z2 = -y1 * sb + z1 * cb, zc = D - y2;
+        if (zc < .04) return null;
+        const s = 1 / zc;
+        return [cx - x1 * s * RS, cy - z2 * s * RS, zc, s];
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#0e0f12"; ctx.fillRect(0, 0, W, H);
+      const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .7);
+      vg.addColorStop(0, "rgba(40,70,72,.35)"); vg.addColorStop(1, "rgba(14,15,18,0)");
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+      const scalpA = t < .3 ? 1 : t < .46 ? lerp(1, .12, seg(t, .3, .46)) : lerp(.12, .45, seg(t, .5, .6));
+      const brainA = seg(t, .28, .42) * (1 - .35 * seg(t, .58, .7));
+      const artA = seg(t, .52, .62);
+      ctx.globalCompositeOperation = "lighter";
+      // scalp
+      for (const p0 of CLOUD) {
+        const q = P(p0); if (!q) continue;
+        const near = Math.min(1, (q[2] - .04) / .3), depthK = Math.max(.25, Math.min(1, 1.6 - q[2] / D));
+        const a = scalpA * near * depthK * (p0[3] ? .7 : .55); if (a < .01) continue;
+        const sz = Math.min(6, Math.max(1.3, 3.4 * q[3]));
+        ctx.fillStyle = `rgba(236,233,226,${a})`; ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz);
+      }
+      // brain
+      if (brainA > .01) for (const b of BRAIN) {
+        const q = P(b); if (!q) continue;
+        const near = Math.min(1, (q[2] - .04) / .25), tw = .75 + .25 * Math.sin(time * 2 + b[3] * 20);
+        const a = brainA * near * tw * .85; if (a < .01) continue;
+        const sz = Math.min(7, Math.max(1.4, 3.8 * q[3]));
+        ctx.fillStyle = `rgba(${Math.round(60 + 90 * b[3])},${Math.round(190 + 40 * b[3])},${Math.round(180 + 30 * b[3])},${a})`;
+        ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz);
+      }
+      // artefact sources: eyes (saccades) and temporal muscle
+      if (artA > .01) {
+        const sac = Math.tanh(4 * Math.sin(2 * Math.PI * .55 * time + 1.3));
+        EYES.forEach(e => {
+          const q = P(e); if (!q) return;
+          const rr = 11 * q[3] * RS / 400 * (1 + .15 * Math.abs(sac));
+          const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr * 3);
+          g.addColorStop(0, `rgba(232,105,63,${.75 * artA})`); g.addColorStop(1, "rgba(232,105,63,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], rr * 3, 0, 7); ctx.fill();
+          const pupil = P([e[0] + sac * .06, e[1] + .02, e[2]]);
+          if (pupil) { ctx.fillStyle = `rgba(255,220,200,${artA})`; ctx.beginPath(); ctx.arc(pupil[0], pupil[1], rr * .35, 0, 7); ctx.fill(); }
+        });
+        const burst = .5 + .5 * Math.sin(time * 1.7);
+        for (const m of MUSCLE) {
+          const q = P(m); if (!q) continue;
+          ctx.fillStyle = `rgba(232,105,63,${artA * (.18 + .3 * burst * Math.random())})`;
+          const sz = Math.max(1, 2.6 * q[3]); ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz);
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+      // electrodes
+      const elA = t < .3 ? 1 : t < .46 ? lerp(1, 0, seg(t, .3, .44)) : seg(t, .5, .6);
+      const proj = [];
+      if (elA > .01) {
+        elec.map(e => ({ e, q: P(e.v) })).filter(o => o.q).sort((a, b) => b.q[2] - a.q[2]).forEach(({ e, q }) => {
+          const hot = (e.ch === "F8" || e.ch === "O2") && artA > .1;
+          const front = q[2] < D;
+          const rr = Math.min(16, Math.max(3, 15 * q[3] * RS / 500));
+          ctx.globalAlpha = elA * (front ? 1 : .35);
+          if (hot) { const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr * 3.2); g.addColorStop(0, "rgba(232,105,63,.55)"); g.addColorStop(1, "rgba(232,105,63,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], rr * 3.2, 0, 7); ctx.fill(); }
+          ctx.fillStyle = hot ? "#e8693f" : "#5cc8bd"; ctx.beginPath(); ctx.arc(q[0], q[1], rr, 0, 7); ctx.fill();
+          ctx.strokeStyle = "rgba(14,15,18,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
+          if (front && rr > 4) { ctx.fillStyle = hot ? "#ffd2bf" : "rgba(236,233,226,.85)"; ctx.font = `600 ${Math.round(Math.min(13, 8 + rr * .35))}px ${C("--mono")}`; ctx.fillText(e.ch, q[0] + rr + 4, q[1] + 4); }
+          ctx.globalAlpha = 1;
+          proj.push({ ch: e.ch, x: q[0], y: q[1] });
+        });
+      }
+      // EEG unrolls out of the electrodes
+      const eegA = seg(t, .74, .86), unroll = seg(t, .78, .97);
+      if (eegA > .01 && proj.length) {
+        const x0 = narrow ? 20 : W * .55, x1 = W - (narrow ? 20 : 56);
+        const y0 = narrow ? H * .52 : H * .14, y1 = narrow ? H * .96 : H * .86;
+        const rh = (y1 - y0) / ORDER.length, span = 3;
+        ORDER.forEach((ch, i) => {
+          const src = proj.find(p => p.ch === ch); if (!src) return;
+          const yy = y0 + rh * (i + .5), hot = ch === "F8" || ch === "O2";
+          ctx.globalAlpha = eegA * .5;
+          ctx.strokeStyle = hot ? "#e8693f" : "rgba(92,200,189,.55)"; ctx.lineWidth = hot ? 1.4 : .8;
+          ctx.beginPath(); ctx.moveTo(src.x, src.y);
+          ctx.bezierCurveTo(lerp(src.x, x0, .55), src.y, lerp(src.x, x0, .45), yy, x0 - 8, yy); ctx.stroke();
+          ctx.globalAlpha = eegA;
+          ctx.fillStyle = hot ? "#e8693f" : "#8a8e97"; ctx.font = `10.5px ${C("--mono")}`; ctx.textAlign = "right"; ctx.fillText(ch, x0 - 12, yy + 3); ctx.textAlign = "left";
+          const xe = x0 + (x1 - x0) * unroll;
+          ctx.beginPath();
+          for (let px = x0; px <= xe; px += 2) {
+            const tt = (REDUCE ? 10 : time) - span + (px - x0) / (x1 - x0) * span, y = yy - sig(i, tt) * rh * .3;
+            px === x0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+          }
+          ctx.strokeStyle = hot ? "#e8693f" : "rgba(236,233,226,.75)"; ctx.lineWidth = hot ? 1.6 : 1; ctx.stroke();
+          ctx.globalAlpha = 1;
+        });
+      }
+      // captions + rail
+      const st = t < .22 ? 0 : t < .5 ? 1 : t < .74 ? 2 : 3;
+      if (st !== stage) { stage = st; caps.forEach((c, i) => c.classList.toggle("on", i === st)); dots.forEach((d, i) => d.classList.toggle("on", i === st)); }
+      hint.style.opacity = t > .03 ? 0 : 1;
+    }
+    function loop(now) { raf = 0; if (!visible) return; frame(now); raf = requestAnimationFrame(loop); }
+    addEventListener("resize", () => { resize(); frame(performance.now()); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(loop); })).observe(sec);
+    else { visible = true; raf = requestAnimationFrame(loop); }
+    resize(); frame(performance.now());
+  })();
+
+  /* ---------- E1: slope chart with legend focus + column hover ---------- */
   (function () {
     const svg = document.getElementById("chart-e1");
-    const W = 860, H = 360, m = { l: 48, r: 120, t: 16, b: 38 };
+    const W = 860, H = 360, m = { l: 48, r: 130, t: 16, b: 38 };
     const regimes = ["S1 random (overlap)", "S2 random", "S3 temporal", "S4 LOSO"];
     const data = [
-      { k: "bp_hgb", name: "BP-HGB", v: [0.944, 0.930, 0.915, 0.765] },
-      { k: "ts_lr", name: "TS-LR", v: [0.842, 0.840, 0.826, 0.783] },
-      { k: "bp_lr", name: "BP-LR", v: [0.815, 0.815, 0.791, 0.748] },
-      { k: "eegnet", name: "EEGNet", v: [0.767, 0.706, 0.780, 0.682], dash: true },
+      { k: "bp_hgb", name: "BP-HGB", v: [0.944, 0.930, 0.915, 0.765], ci: [[.93, .95], [.92, .94], [.89, .94], [.72, .81]] },
+      { k: "ts_lr", name: "TS-LR", v: [0.842, 0.840, 0.826, 0.783], ci: [[.81, .87], [.81, .87], [.79, .86], [.75, .82]] },
+      { k: "bp_lr", name: "BP-LR", v: [0.815, 0.815, 0.791, 0.748], ci: [[.78, .84], [.79, .84], [.75, .83], [.71, .79]] },
+      { k: "eegnet", name: "EEGNet", v: [0.767, 0.706, 0.780, 0.682], ci: [[.74, .79], [.68, .74], [.74, .82], [.64, .72]], dash: true },
     ];
-    const x = i => m.l + 30 + i * ((W - m.l - m.r - 60) / 3);
-    const y = scale(0.65, 1.0, H - m.b, m.t);
+    const x = i => m.l + 34 + i * ((W - m.l - m.r - 68) / 3);
+    const y = scale(0.62, 1.0, H - m.b, m.t);
     const g = el("g", { class: "grid" }, svg);
     [0.7, 0.8, 0.9, 1.0].forEach(v => {
-      el("line", { x1: m.l, x2: W - m.r + 20, y1: y(v), y2: y(v) }, g);
+      el("line", { x1: m.l, x2: W - m.r + 24, y1: y(v), y2: y(v) }, g);
       el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "lbl" }, svg, v.toFixed(1));
     });
     regimes.forEach((r, i) => el("text", { x: x(i), y: H - 12, "text-anchor": "middle", class: "lbl" }, svg, r));
-    // LOSO band
-    el("rect", { x: x(3) - 34, y: m.t, width: 68, height: H - m.b - m.t, fill: C("--teal-soft"), opacity: .45, rx: 8 }, svg);
+    el("rect", { x: x(3) - 36, y: m.t, width: 72, height: H - m.b - m.t, fill: C("--teal-soft"), opacity: .45, rx: 8 }, svg);
+    const guide = el("line", { x1: 0, x2: 0, y1: m.t, y2: H - m.b, stroke: C("--ink"), "stroke-width": 1, opacity: 0 }, svg);
+
+    const clip = el("clipPath", { id: "e1clip" }, el("defs", {}, svg));
+    const clipRect = el("rect", { x: 0, y: 0, width: 0, height: H }, clip);
+    const plot = el("g", { "clip-path": "url(#e1clip)" }, svg);
+    const series = {};
     data.forEach(d => {
-      const pts = d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ");
-      el("polyline", { points: pts, fill: "none", stroke: COL[d.k], "stroke-width": d.dash ? 2 : 3, "stroke-dasharray": d.dash ? "6 5" : "none", "stroke-linejoin": "round" }, svg);
-      d.v.forEach((v, i) => {
-        const c = el("circle", { cx: x(i), cy: y(v), r: d.dash ? 4 : 5.5, fill: COL[d.k], stroke: "#fff", "stroke-width": 2 }, svg);
-        el("title", {}, c, `${d.name} · ${regimes[i]}: ${v.toFixed(3)}`);
-      });
+      const s = el("g", { class: "series" }, plot);
+      d.ci.forEach((c, i) => el("line", { x1: x(i), x2: x(i), y1: y(c[0]), y2: y(c[1]), stroke: COL[d.k], "stroke-width": 1.4, opacity: .45 }, s));
+      el("polyline", { points: d.v.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: COL[d.k], "stroke-width": d.dash ? 2 : 3, "stroke-dasharray": d.dash ? "6 5" : "none", "stroke-linejoin": "round" }, s);
+      d.v.forEach((v, i) => el("circle", { cx: x(i), cy: y(v), r: d.dash ? 4 : 5.5, fill: COL[d.k], stroke: "#fff", "stroke-width": 2 }, s));
+      series[d.k] = s;
     });
-    // direct labels at right, de-overlapped
     const ends = data.map(d => ({ d, y: y(d.v[3]) })).sort((a, b) => a.y - b.y);
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+    const labels = {};
     ends.forEach(e => {
-      const t = el("text", { x: x(3) + 44, y: e.y + 4, class: "val" }, svg, `${e.d.name} ${e.d.v[3].toFixed(2)}`);
-      t.style.fill = COL[e.d.k];
+      const t = el("text", { x: x(3) + 46, y: e.y + 4, class: "val series" }, svg, `${e.d.name} ${e.d.v[3].toFixed(2)}`);
+      t.style.fill = COL[e.d.k]; labels[e.d.k] = t;
     });
-    // drop annotation for HGB
-    const hx = (x(1) + x(3)) / 2 + 30;
-    el("text", { x: hx, y: y(0.86) - 6, "text-anchor": "middle", class: "lbl" }, svg, "−16.5 pts").style.fill = COL.bp_hgb;
+    const ann = el("text", { x: (x(2) + x(3)) / 2 + 26, y: y(0.85), "text-anchor": "middle", class: "lbl series" }, svg, "−16.5 pts");
+    ann.style.fill = COL.bp_hgb;
+
+    // column hover zones
+    regimes.forEach((r, i) => {
+      const half = (x(1) - x(0)) / 2;
+      const zone = el("rect", { x: x(i) - half, y: m.t, width: half * 2, height: H - m.b - m.t, fill: "transparent" }, svg);
+      tipOn(zone, () => {
+        const rows = data.map(d => {
+          const dS2 = i === 1 ? "" : ` <span class="ci">${(d.v[i] - d.v[1] >= 0 ? "+" : "−") + Math.abs((d.v[i] - d.v[1]) * 100).toFixed(1)} vs S2</span>`;
+          return `<div class="r"><span><i class="sw" style="background:${COL[d.k]}"></i>${d.name}</span><span>${f3(d.v[i])}${dS2}</span></div>`;
+        }).join("");
+        return `<b>${r}</b>${rows}`;
+      }, () => { guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("opacity", .25); },
+         () => guide.setAttribute("opacity", 0));
+    });
+
+    // legend chips
+    const chips = document.getElementById("e1-chips");
+    let focus = null;
+    data.slice().sort((a, b) => b.v[1] - a.v[1]).forEach(d => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (d.dash ? " dash" : ""); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = `<span class="sw" style="background:${COL[d.k]};color:${COL[d.k]}"></span>${d.name}`;
+      b.addEventListener("click", () => { focus = focus === d.k ? null : d.k; apply(); });
+      chips.appendChild(b); d.chip = b;
+    });
+    function apply() {
+      chips.classList.toggle("focused", !!focus);
+      data.forEach(d => {
+        const on = !focus || focus === d.k;
+        d.chip.setAttribute("aria-pressed", String(!!focus && focus === d.k));
+        series[d.k].classList.toggle("dim", !on);
+        labels[d.k].classList.toggle("dim", !on);
+      });
+      ann.classList.toggle("dim", !!focus && focus !== "bp_hgb");
+    }
+    inView(svg, () => tween(1200, k => clipRect.setAttribute("width", W * k)));
   })();
 
-  /* ---------- horizontal bar helper ---------- */
-  function hbars(id, rows, opts) {
-    const svg = document.getElementById(id);
-    const [W, H] = svg.getAttribute("viewBox").split(" ").slice(2).map(Number);
-    const m = { l: opts.left || 150, r: 46, t: 6, b: 26 };
-    const x = scale(opts.min, opts.max, m.l, W - m.r);
-    const bh = (H - m.t - m.b) / rows.length;
-    const g = el("g", { class: "grid" }, svg);
-    opts.ticks.forEach(v => {
-      el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g);
-      el("text", { x: x(v), y: H - 8, "text-anchor": "middle", class: "lbl" }, svg, opts.fmt ? opts.fmt(v) : v);
-    });
-    rows.forEach((r, i) => {
-      const yy = m.t + i * bh;
-      if (r.group) {
-        el("text", { x: 0, y: yy + bh * 0.62, class: "lbl", "font-weight": 650 }, svg, r.label).style.fill = C("--ink");
-        return;
-      }
-      el("text", { x: m.l - 10, y: yy + bh / 2 + 4, "text-anchor": "end", class: "lbl" }, svg, r.label);
-      const w = Math.max(0, x(r.v) - x(opts.min));
-      const rect = el("rect", { x: x(opts.min), y: yy + bh * 0.18, width: w, height: bh * 0.64, rx: 3, fill: r.color }, svg);
-      if (r.hatch) rect.setAttribute("fill", "url(#hatch-" + id + ")");
-      el("title", {}, rect, `${r.label}: ${r.v.toFixed(3)}`);
-      el("text", { x: x(r.v) + 6, y: yy + bh / 2 + 4, class: "val" }, svg, r.v.toFixed(2));
-    });
-    if (opts.chance != null) {
-      el("line", { x1: x(opts.chance), x2: x(opts.chance), y1: m.t, y2: H - m.b, stroke: C("--ink"), "stroke-dasharray": "3 4", "stroke-width": 1.2 }, svg);
-      el("text", { x: x(opts.chance) + 4, y: m.t + 10, class: "lbl" }, svg, opts.chanceLabel || "chance");
-    }
-    const defs = el("defs", {}, svg);
-    const pat = el("pattern", { id: "hatch-" + id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
-    el("rect", { width: 6, height: 6, fill: "#e9e7e2" }, pat);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: C("--gray"), "stroke-width": 2 }, pat);
-  }
-
-  hbars("chart-id", [
-    { label: "Within rest", v: 0.958, color: C("--teal") },
-    { label: "Within task", v: 0.879, color: C("--teal") },
-    { label: "Train rest → test task", v: 0.254, color: C("--gray") },
-    { label: "Train task → test rest", v: 0.288, color: C("--gray") },
-  ], { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], left: 150 });
-
-  hbars("chart-rating", [
-    { label: "Random split (S2)", v: 0.723, color: C("--warm") },
-    { label: "Identity oracle (S2)", v: 0.956, color: C("--warm") },
-    { label: "LOSO", v: 0.551, color: C("--ink") },
-    { label: "Condition-aware rule", v: 0.744, hatch: true },
-    { label: "Majority class", v: 0.467, hatch: true },
-  ], { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], left: 150 });
-
-  hbars("chart-e4", [
-    { group: true, label: "BP-LR" },
-    { label: "All (70)", v: 0.748, color: C("--ink") },
-    { label: "Artefact-prone (14)", v: 0.697, color: C("--warm") },
-    { label: "Cortical (12)", v: 0.661, color: C("--teal") },
-    { group: true, label: "BP-HGB" },
-    { label: "All (70)", v: 0.765, color: C("--ink") },
-    { label: "Artefact-prone (14)", v: 0.750, color: C("--warm") },
-    { label: "Cortical (12)", v: 0.670, color: C("--teal") },
-  ], { min: 0.5, max: 0.8, ticks: [0.5, 0.6, 0.7, 0.8], left: 150, chance: 0.5 });
-
-  /* ---------- Head map ---------- */
+  /* ---------- E2: identity + rating ---------- */
   (function () {
+    const ID = {
+      ts: [[.958, [.94, .97]], [.879, [.85, .91]], [.254, [.18, .33]], [.288, [.22, .36]]],
+      bp: [[.922, [.89, .95]], [.881, [.85, .91]], [.283, [.20, .36]], [.333, [.24, .43]]],
+    };
+    const RATE = {
+      both: {
+        ts: { s2: [.723, [.68, .76]], or: [.956, [.95, .97]], lo: [.551, [.50, .61]] },
+        bp: { s2: [.706, [.67, .74]], or: [.952, [.94, .96]], lo: [.549, [.50, .60]] },
+        maj: [.467, [.42, .50]], cond: [.744, [.67, .82]],
+      },
+      task: {
+        ts: { s2: [.799, [.75, .85]], lo: [.547, [.46, .63]] },
+        bp: { s2: [.775, [.72, .83]], lo: [.537, [.44, .63]] },
+        maj: [.556, [.40, .69]],
+      },
+    };
+    let model = "ts", rec = "both";
+    const idBars = Bars(document.getElementById("chart-id"), { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], left: 150 });
+    const rtBars = Bars(document.getElementById("chart-rating"), { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], left: 150 });
+    const names = ["Within rest", "Within task", "Train rest → test task", "Train task → test rest"];
+    function draw() {
+      idBars(ID[model].map((d, i) => ({ label: names[i], v: d[0], ci: d[1], color: i < 2 ? C("--teal") : C("--gray"), note: `${(d[0] / (1 / 48)).toFixed(0)}× chance` })));
+      const R = RATE[rec], M = R[model];
+      const rows = [{ label: "Random split (S2)", v: M.s2[0], ci: M.s2[1], color: C("--warm") }];
+      if (M.or) rows.push({ label: "Identity oracle (S2)", v: M.or[0], ci: M.or[1], color: C("--warm"), note: "Predicts the recording, returns its label" });
+      rows.push({ label: "LOSO", v: M.lo[0], ci: M.lo[1], color: C("--ink") });
+      if (R.cond) rows.push({ label: "Condition-aware rule", v: R.cond[0], ci: R.cond[1], hatch: true, note: "Majority rating for the window's true condition" });
+      rows.push({ label: "Majority class", v: R.maj[0], ci: R.maj[1], hatch: true });
+      rtBars(rows);
+      document.getElementById("rating-sub").textContent = rec === "both" ? "45 subjects with ratings · rest + task recordings" : "Task recordings only · one label per subject";
+    }
+    segmented("e2-model", v => { model = v; draw(); });
+    segmented("e2-rec", v => { rec = v; draw(); });
+    inView(document.getElementById("chart-id"), draw);
+  })();
+
+  /* ---------- E3: drift dot chart ---------- */
+  (function () {
+    const svg = document.getElementById("chart-e3");
+    const W = 860, H = 170, m = { l: 90, r: 30, t: 14, b: 30 };
+    const rows = [
+      { cond: "Rest", vals: { ts_lr: .496, bp_lr: .523, bp_hgb: .510 } },
+      { cond: "Task", vals: { ts_lr: .530, bp_lr: .509, bp_hgb: .508 } },
+    ];
+    const NAMES = { ts_lr: "TS-LR", bp_lr: "BP-LR", bp_hgb: "BP-HGB" };
+    const x = scale(0.46, 0.56, m.l, W - m.r);
+    const g = el("g", { class: "grid" }, svg);
+    [0.46, 0.48, 0.50, 0.52, 0.54, 0.56].forEach(v => {
+      el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g);
+      el("text", { x: x(v), y: H - 8, "text-anchor": "middle", class: "lbl" }, svg, v.toFixed(2));
+    });
+    el("line", { x1: x(.5), x2: x(.5), y1: m.t, y2: H - m.b, stroke: C("--ink"), "stroke-dasharray": "3 4" }, svg);
+    el("text", { x: x(.5) + 5, y: m.t + 8, class: "lbl" }, svg, "chance");
+    const rh = (H - m.t - m.b) / rows.length;
+    const dots = [];
+    rows.forEach((r, i) => {
+      const yy = m.t + rh * (i + .5);
+      el("text", { x: m.l - 14, y: yy + 4, "text-anchor": "end", class: "lbl", "font-weight": 600 }, svg, r.cond);
+      el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: C("--rule") }, svg);
+      Object.entries(r.vals).forEach(([k, v]) => {
+        const sig = r.cond === "Task" && k === "ts_lr";
+        const c = el("circle", { cx: x(.5), cy: yy, r: sig ? 8 : 7, fill: COL[k], stroke: sig ? C("--ink") : "#fff", "stroke-width": sig ? 2.5 : 2 }, svg);
+        tipOn(c, `<b>${NAMES[k]} · ${r.cond}</b><div class="r"><span>accuracy</span><span>${f3(v)}</span></div><div class="ci">${sig ? "Above chance after Holm (p = 0.023)" : (r.cond === "Rest" && k === "bp_lr" ? "Largest rest value; Holm p = 0.081" : "Not above chance after Holm")}</div>`);
+        dots.push([c, v]);
+      });
+    });
+    const lg = el("g", {}, svg);
+    Object.entries(NAMES).forEach(([k, n], i) => {
+      el("circle", { cx: W - m.r - 230 + i * 80, cy: m.t + 2, r: 5, fill: COL[k] }, lg);
+      el("text", { x: W - m.r - 222 + i * 80, y: m.t + 6, class: "lbl" }, lg, n);
+    });
+    inView(svg, () => tween(900, k => dots.forEach(([c, v]) => c.setAttribute("cx", x(.5 + (v - .5) * k)))));
+  })();
+
+  /* ---------- E4: feature subsets ---------- */
+  (function () {
+    const D = {
+      bp_lr: { ALL: [.748, [.71, .786]], ART: [.697, [.656, .737]], CORT: [.661, [.626, .696]] },
+      bp_hgb: { ALL: [.765, [.721, .808]], ART: [.750, [.713, .787]], CORT: [.670, [.625, .712]] },
+    };
+    const P = { bp_lr: { art: "0.056", cort: "< 0.001" }, bp_hgb: { art: "0.16", cort: "< 0.001" } };
+    const bars = Bars(document.getElementById("chart-e4"), { min: 0.5, max: 0.85, ticks: [0.5, 0.6, 0.7, 0.8], left: 170, maxBar: 46, chance: 0.5, chanceLabel: "chance" });
+    const ro = document.getElementById("e4-ro");
+    function draw(m) {
+      const d = D[m];
+      bars([
+        { label: "All features (70)", v: d.ALL[0], ci: d.ALL[1], color: C("--ink") },
+        { label: "Artefact-prone (14)", v: d.ART[0], ci: d.ART[1], color: C("--warm"), note: `vs. all: Holm p = ${P[m].art}` },
+        { label: "Cortical θ/α (12)", v: d.CORT[0], ci: d.CORT[1], color: C("--teal"), note: `vs. all: Holm p ${P[m].cort.startsWith("<") ? P[m].cort : "= " + P[m].cort}` },
+      ]);
+      const share = k => Math.round((d[k][0] - .5) / (d.ALL[0] - .5) * 100);
+      ro.innerHTML = `
+        <div class="ro"><div class="k"><i style="background:${C("--ink")}"></i>All features above chance</div><div class="v">+${((d.ALL[0] - .5) * 100).toFixed(1)} pts</div><div class="dlt flat">reference</div></div>
+        <div class="ro"><div class="k"><i style="background:${C("--warm")}"></i>Artefact-prone retains</div><div class="v">${share("ART")}%</div><div class="dlt ${share("ART") >= 80 ? "bad" : "flat"}">${share("ART") >= 80 ? "meets the 80% H4 threshold" : "just under the 80% H4 threshold"}</div></div>
+        <div class="ro"><div class="k"><i style="background:${C("--teal")}"></i>Cortical θ/α retains</div><div class="v">${share("CORT")}%</div><div class="dlt flat">significantly below all features</div></div>`;
+    }
+    segmented("e4-model", draw);
+    inView(document.getElementById("chart-e4"), () => draw("bp_lr"));
+  })();
+
+  /* ---------- E6: head map with band selector + channel detail ---------- */
+  (function () {
+    const BANDS = ["delta", "theta", "alpha", "beta", "gamma"];
+    const SYM = ["δ", "θ", "α", "β", "γ"];
+    const ALL = { AF3: .597, AF4: .601, F3: .587, F4: .587, F7: .668, F8: .700, FC5: .632, FC6: .658, O1: .680, O2: .696, P7: .633, P8: .620, T7: .566, T8: .593 };
+    const CB = {
+      AF3: [.53, .578, .497, .607, .602], AF4: [.51, .551, .426, .578, .583], F3: [.527, .557, .40, .545, .568], F4: [.539, .558, .525, .533, .56],
+      F7: [.616, .657, .632, .668, .642], F8: [.642, .691, .656, .667, .628], FC5: [.607, .649, .557, .595, .589], FC6: [.628, .673, .574, .566, .583],
+      O1: [.497, .586, .559, .529, .623], O2: [.494, .607, .552, .565, .635], P7: [.521, .567, .51, .569, .63], P8: [.523, .539, .521, .554, .626],
+      T7: [.563, .602, .527, .524, .535], T8: [.578, .604, .522, .518, .531],
+    };
+    const POS = { AF3: [-.27, .78], AF4: [.27, .78], F7: [-.7, .5], F8: [.7, .5], F3: [-.32, .47], F4: [.32, .47], FC5: [-.56, .2], FC6: [.56, .2], T7: [-.9, -.02], T8: [.9, -.02], P7: [-.68, -.52], P8: [.68, -.52], O1: [-.27, -.84], O2: [.27, -.84] };
     const svg = document.getElementById("chart-head");
-    const acc = { AF3: .597, AF4: .601, F3: .587, F4: .587, F7: .668, F8: .700, FC5: .632, FC6: .658, O1: .680, O2: .696, P7: .633, P8: .620, T7: .566, T8: .593 };
-    const pos = { AF3: [-.27, .78], AF4: [.27, .78], F7: [-.7, .5], F8: [.7, .5], F3: [-.32, .47], F4: [.32, .47], FC5: [-.56, .2], FC6: [.56, .2], T7: [-.9, -.02], T8: [.9, -.02], P7: [-.68, -.52], P8: [.68, -.52], O1: [-.27, -.84], O2: [.27, -.84] };
-    const cx = 210, cy = 150, R = 118;
-    // nose + ears
+    const cx = 210, cy = 152, R = 118;
     el("path", { d: `M ${cx - 16} ${cy - R + 3} L ${cx} ${cy - R - 18} L ${cx + 16} ${cy - R + 3}`, fill: "none", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
     el("ellipse", { cx: cx - R - 6, cy, rx: 8, ry: 22, fill: "none", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
     el("ellipse", { cx: cx + R + 6, cy, rx: 8, ry: 22, fill: "none", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
     el("circle", { cx, cy, r: R, fill: "#fbfaf7", stroke: C("--ink-3"), "stroke-width": 1.5 }, svg);
-    const lo = 0.55, hi = 0.70;
+    el("text", { x: cx, y: cy - R - 24, "text-anchor": "middle", class: "lbl" }, svg, "front");
+
+    const neutral = [238, 235, 228], teal = [15, 110, 106], warm = [196, 73, 43];
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-    const c0 = [236, 233, 225], c1 = [15, 110, 106];
-    const info = el("text", { x: cx, y: 296, "text-anchor": "middle", class: "lbl" }, svg, "F8 + O2 together: 0.737 vs. 0.748 for all 70 features");
-    Object.entries(pos).forEach(([ch, [px, py]]) => {
-      const t = Math.min(1, Math.max(0, (acc[ch] - lo) / (hi - lo)));
-      const rgb = mix(c0, c1, t);
+    function color(v) {
+      if (v >= .5) { const t = Math.min(1, (v - .5) / .2); return [mix(neutral, teal, t), t]; }
+      const t = Math.min(1, (.5 - v) / .1); return [mix(neutral, warm, t), t];
+    }
+    let band = "all", sel = "F8";
+    const nodes = {};
+    Object.entries(POS).forEach(([ch, [px, py]]) => {
       const gx = cx + px * R, gy = cy - py * R;
-      const grp = el("g", { tabindex: 0, style: "cursor:default" }, svg);
-      const top = ch === "F8" || ch === "O2";
-      el("circle", { cx: gx, cy: gy, r: 19, fill: `rgb(${rgb})`, stroke: top ? C("--warm") : "#fff", "stroke-width": top ? 3 : 2 }, grp);
-      const tc = t > 0.55 ? "#fff" : C("--ink");
-      const a = el("text", { x: gx, y: gy - 1, "text-anchor": "middle", "font-size": 10.5, "font-weight": 650 }, grp, ch); a.style.fill = tc;
-      const b = el("text", { x: gx, y: gy + 11, "text-anchor": "middle", "font-size": 9.5 }, grp, acc[ch].toFixed(2)); b.style.fill = tc;
-      el("title", {}, grp, `${ch}: LOSO accuracy ${acc[ch].toFixed(3)}`);
-      const show = () => info.textContent = `${ch}: ${acc[ch].toFixed(3)} LOSO accuracy on its 5 band powers`;
-      grp.addEventListener("mouseenter", show); grp.addEventListener("focus", show);
+      const grp = el("g", { class: "elec", tabindex: 0, role: "button", "aria-label": `Channel ${ch}` }, svg);
+      const ring = el("circle", { cx: gx, cy: gy, r: 23.5, fill: "none", stroke: C("--ink"), "stroke-width": 2, opacity: 0 }, grp);
+      const c = el("circle", { class: "c", cx: gx, cy: gy, r: 19, fill: "#eee", stroke: "#fff", "stroke-width": 2 }, grp);
+      const a = el("text", { x: gx, y: gy - 1, "text-anchor": "middle", "font-size": 10.5, "font-weight": 650 }, grp, ch);
+      const b = el("text", { x: gx, y: gy + 11, "text-anchor": "middle", "font-size": 9.5 }, grp, "");
+      tipOn(grp, () => {
+        const v = band === "all" ? ALL[ch] : CB[ch][+band];
+        return `<b>${ch}${band === "all" ? "" : " · " + BANDS[+band]}</b><div class="r"><span>LOSO accuracy</span><span>${f3(v)}</span></div>${(ch === "F8" || ch === "O2") ? '<div class="ci">Picked in 48/48 nested folds</div>' : ""}<div class="ci">Click for the band breakdown</div>`;
+      });
+      const pick = () => { sel = ch; paint(); detail(); };
+      grp.addEventListener("click", pick);
+      grp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      nodes[ch] = { c, a, b, ring };
+    });
+    function paint() {
+      Object.keys(POS).forEach(ch => {
+        const v = band === "all" ? ALL[ch] : CB[ch][+band];
+        const [rgb, t] = color(v), n = nodes[ch];
+        n.c.style.fill = `rgb(${rgb})`;
+        const tc = t > 0.55 ? "#fff" : C("--ink");
+        n.a.style.fill = tc; n.b.style.fill = tc;
+        n.b.textContent = v.toFixed(2);
+        n.ring.setAttribute("opacity", ch === sel ? 1 : 0);
+        n.c.setAttribute("stroke", (ch === "F8" || ch === "O2") && band === "all" ? C("--warm") : "#fff");
+        n.c.setAttribute("stroke-width", (ch === "F8" || ch === "O2") && band === "all" ? 3 : 2);
+      });
+    }
+    const chanBars = Bars(document.getElementById("chart-chan"), { min: 0.35, max: 0.75, ticks: [0.4, 0.5, 0.6, 0.7], left: 80, maxBar: 32, chance: 0.5 });
+    function detail() {
+      document.getElementById("chan-name").textContent = sel;
+      const vals = CB[sel], best = vals.indexOf(Math.max(...vals)), worst = vals.indexOf(Math.min(...vals));
+      const rank = Object.keys(ALL).sort((a, b) => ALL[b] - ALL[a]).indexOf(sel) + 1;
+      document.getElementById("chan-meta").innerHTML =
+        `All 5 bands: <b>${f3(ALL[sel])}</b> (#${rank} of 14). Best band: <b>${BANDS[best]}</b> ${vals[best].toFixed(2)}` +
+        (vals[worst] < .5 ? `; ${BANDS[worst]} ${vals[worst].toFixed(2)} flips across subjects.` : ".");
+      chanBars(vals.map((v, i) => ({ label: `${SYM[i]} ${BANDS[i]}`, v, color: band !== "all" && +band === i ? C("--ink") : (v >= .5 ? C("--teal") : C("--warm")) })));
+    }
+    const vOf = ch => band === "all" ? ALL[ch] : CB[ch][+band];
+    const head3d = makeHead(document.getElementById("e6-head"), {
+      auto: true, stopOnInteract: true, speed: .00022, r: 9, scale: .31, yaw: 0.8, pitch: 0.42,
+      arc: () => band === "all", hot: ch => band === "all" && (ch === "F8" || ch === "O2"),
+      color: ch => `rgb(${color(vOf(ch))[0]})`,
+      label: ch => `${ch} ${vOf(ch).toFixed(2)}`,
+      selected: () => sel,
+      onPick: ch => { sel = ch; paint(); detail(); },
+      tip: ch => `<b>${ch}${band === "all" ? "" : " · " + BANDS[+band]}</b><div class="r"><span>LOSO accuracy</span><span>${f3(vOf(ch))}</span></div>${(ch === "F8" || ch === "O2") ? '<div class="ci">Picked in 48/48 nested folds</div>' : ""}`,
+    });
+    const paint2d = paint;
+    paint = function () { paint2d(); head3d.redraw(); };
+    const wrap3d = document.getElementById("head3d-wrap");
+    segmented("head-view", v => { svg.hidden = v !== "2d"; wrap3d.hidden = v === "2d"; if (v === "3d") head3d.resize(); });
+    segmented("band-seg", v => { band = v; paint(); detail(); });
+    paint();
+    inView(svg.parentNode, detail);
+  })();
+
+  /* ---------- Toy model of N1 vs N3 ---------- */
+  (function () {
+    const svg = document.getElementById("chart-toy");
+    const slider = document.getElementById("toy-p"), out = document.getElementById("toy-p-out"), cap = document.getElementById("toy-cap");
+    const D = 1.6, S = 1, OFF = 0.6; // class separation, spread, subject baseline offset
+    const REST = C("--blue"), TASK = C("--gold");
+    let mode = "n1";
+    function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + .3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return s * y; }
+    const Phi = z => .5 * (1 + erf(z / Math.SQRT2));
+    const pdf = (v, mu) => Math.exp(-.5 * ((v - mu) / S) ** 2) / (S * Math.sqrt(2 * Math.PI));
+    function bal(p, md) {
+      if (md === "n3") return Phi(D / 2 / S);
+      const s = (p - .5) * D;
+      return .5 * (Phi((D / 2 + s) / S) + Phi((D / 2 - s) / S));
+    }
+    const W = 860, H = 330;
+    const PX = [20, 560], X0 = -3.6, X1 = 4.4;
+    const x = scale(X0, X1, PX[0], PX[1]);
+    const panels = [{ y0: 34, y1: 140, title: "Incoming test stream (raw)" }, { y0: 200, y1: 306, title: "After centring → fixed classifier" }];
+    const peak = .3989;
+    function area(mu, w, p, lo, hi) {
+      const hgt = p.y1 - p.y0, ys = v => p.y1 - pdf(v, mu) * w / peak * hgt * .92;
+      const a = Math.max(lo, X0), b = Math.min(hi, X1);
+      if (b <= a) return "";
+      let d = `M ${x(a)} ${p.y1}`;
+      for (let i = 0; i <= 80; i++) { const v = a + (b - a) * i / 80; d += ` L ${x(v).toFixed(1)} ${ys(v).toFixed(1)}`; }
+      return d + ` L ${x(b)} ${p.y1} Z`;
+    }
+    function curve(mu, w, p) {
+      const hgt = p.y1 - p.y0; let d = "";
+      for (let i = 0; i <= 120; i++) { const v = X0 + (X1 - X0) * i / 120; d += (i ? " L " : "M ") + x(v).toFixed(1) + " " + (p.y1 - pdf(v, mu) * w / peak * hgt * .92).toFixed(1); }
+      return d;
+    }
+    // static right panel: balanced accuracy vs p
+    const RX = [620, 840], RY = [40, 290];
+    const rx = scale(.05, .95, RX[0], RX[1]), ry = scale(.72, .80, RY[1], RY[0]);
+    function draw() {
+      const p = +slider.value;
+      slider.style.setProperty("--fill", ((p - .05) / .9 * 100) + "%");
+      out.textContent = `p = ${p.toFixed(2)}`;
+      clear(svg);
+      const restMu = OFF - D / 2, taskMu = OFF + D / 2, streamMu = OFF + (p - .5) * D;
+      const shift = mode === "n1" ? streamMu : restMu;
+      const thr = mode === "n1" ? 0 : D / 2;
+      panels.forEach(pn => {
+        el("line", { x1: PX[0], x2: PX[1], y1: pn.y1, y2: pn.y1, stroke: C("--rule") }, svg);
+        el("text", { x: PX[0], y: pn.y0 - 14, class: "lbl", "font-weight": 650 }, svg, pn.title).style.fill = C("--ink");
+      });
+      // top panel
+      const T = panels[0];
+      el("path", { d: area(restMu, 1 - p, T, X0, X1), fill: REST, opacity: .18 }, svg);
+      el("path", { d: area(taskMu, p, T, X0, X1), fill: TASK, opacity: .22 }, svg);
+      el("path", { d: curve(restMu, 1 - p, T), fill: "none", stroke: REST, "stroke-width": 2 }, svg);
+      el("path", { d: curve(taskMu, p, T), fill: "none", stroke: TASK, "stroke-width": 2 }, svg);
+      const mk = (v, label, col, dy, active) => {
+        el("line", { x1: x(v), x2: x(v), y1: T.y0 - 2, y2: T.y1, stroke: col, "stroke-width": active ? 2.5 : 1.5, "stroke-dasharray": active ? "none" : "4 3" }, svg);
+        el("text", { x: x(v), y: T.y0 - 2 + dy, "text-anchor": "middle", class: "lbl", "font-weight": active ? 650 : 400 }, svg, label).style.fill = col;
+      };
+      mk(restMu, "rest calibration mean", C("--teal"), 0, mode === "n3");
+      mk(streamMu, "stream mean", C("--warm"), streamMu - restMu < 1.1 ? -14 : 0, mode === "n1");
+      // bottom panel (centred)
+      const B = panels[1];
+      const rm = restMu - shift, tm = taskMu - shift;
+      el("path", { d: area(rm, 1 - p, B, thr, X1), fill: REST, opacity: .55 }, svg);   // rest misclassified as task
+      el("path", { d: area(tm, p, B, X0, thr), fill: TASK, opacity: .6 }, svg);      // task misclassified as rest
+      el("path", { d: area(rm, 1 - p, B, X0, thr), fill: REST, opacity: .14 }, svg);
+      el("path", { d: area(tm, p, B, thr, X1), fill: TASK, opacity: .16 }, svg);
+      el("path", { d: curve(rm, 1 - p, B), fill: "none", stroke: REST, "stroke-width": 2 }, svg);
+      el("path", { d: curve(tm, p, B), fill: "none", stroke: TASK, "stroke-width": 2 }, svg);
+      el("line", { x1: x(thr), x2: x(thr), y1: B.y0 - 4, y2: B.y1 + 4, stroke: C("--ink"), "stroke-width": 2 }, svg);
+      el("text", { x: x(thr) - 6, y: B.y0 + 6, "text-anchor": "end", class: "lbl" }, svg, "← rest");
+      el("text", { x: x(thr) + 6, y: B.y0 + 6, class: "lbl" }, svg, "task →");
+      // legend
+      [["rest", REST], ["task", TASK]].forEach(([n, c], i) => {
+        el("rect", { x: PX[1] - 110 + i * 56, y: 6, width: 10, height: 10, rx: 2, fill: c }, svg);
+        el("text", { x: PX[1] - 96 + i * 56, y: 15, class: "lbl" }, svg, n);
+      });
+      el("text", { x: PX[1] - 110, y: 30, class: "lbl" }, svg, "dark fill = errors").style.fontSize = "11px";
+
+      // right panel
+      el("text", { x: RX[0], y: RY[0] - 18, class: "lbl", "font-weight": 650 }, svg, "Balanced accuracy").style.fill = C("--ink");
+      const g = el("g", { class: "grid" }, svg);
+      [.72, .74, .76, .78, .80].forEach(v => { el("line", { x1: RX[0], x2: RX[1], y1: ry(v), y2: ry(v) }, g); el("text", { x: RX[0] - 6, y: ry(v) + 4, "text-anchor": "end", class: "lbl" }, svg, v.toFixed(2)); });
+      [.1, .5, .9].forEach(v => el("text", { x: rx(v), y: RY[1] + 18, "text-anchor": "middle", class: "lbl" }, svg, v));
+      el("text", { x: (RX[0] + RX[1]) / 2, y: RY[1] + 34, "text-anchor": "middle", class: "lbl" }, svg, "task share p");
+      ["n3", "n1"].forEach(md => {
+        let d = ""; for (let i = 0; i <= 60; i++) { const q = .05 + .9 * i / 60; d += (i ? " L " : "M ") + rx(q).toFixed(1) + " " + ry(bal(q, md)).toFixed(1); }
+        el("path", { d, fill: "none", stroke: md === "n1" ? C("--warm") : C("--teal"), "stroke-width": md === mode ? 3 : 1.8, opacity: md === mode ? 1 : .45 }, svg);
+      });
+      el("line", { x1: rx(p), x2: rx(p), y1: RY[0], y2: RY[1], stroke: C("--ink-3"), "stroke-dasharray": "3 4" }, svg);
+      ["n3", "n1"].forEach(md => el("circle", { cx: rx(p), cy: ry(bal(p, md)), r: md === mode ? 6 : 4, fill: md === "n1" ? C("--warm") : C("--teal"), stroke: "#fff", "stroke-width": 2 }, svg));
+      el("text", { x: RX[1], y: ry(bal(.05, "n1")) + 18, "text-anchor": "end", class: "lbl" }, svg, "N1").style.fill = C("--warm");
+      el("text", { x: RX[1], y: ry(bal(.5, "n3")) - 8, "text-anchor": "end", class: "lbl" }, svg, "N3").style.fill = C("--teal");
+
+      const b1 = bal(p, "n1"), b3 = bal(p, "n3"), loss = (b3 - b1) * 100;
+      cap.innerHTML = mode === "n1"
+        ? `With <b>N1</b>, the stream mean moves toward whichever class dominates the stream, by (p − 0.5) × the class gap. Centring on it slides the <i>dominant</i> class toward the boundary. Balanced accuracy: <b>${b1.toFixed(3)}</b>${loss > 0.05 ? `, <span style="color:var(--warm)">${loss.toFixed(1)} pts</span> below its p = 0.5 best` : ", its best case, which is exactly where every STEW subject sits"}.`
+        : `With <b>N3</b>, the reference is the rest calibration segment, which does not change with p, so the data never move relative to the boundary. Balanced accuracy stays at <b>${b3.toFixed(3)}</b> for every p.`;
+    }
+    slider.addEventListener("input", draw);
+    segmented("toy-mode", v => { mode = v; draw(); });
+    draw();
+    inView(svg, () => {
+      if (REDUCE) return;
+      const start = .5, target = .85; // short demo sweep so the motion is visible
+      tween(900, k => { slider.value = (start + (target - start) * Math.sin(k * Math.PI)).toFixed(2); draw(); }, () => { slider.value = "0.5"; draw(); });
     });
   })();
 
-  /* ---------- E5 line chart ---------- */
+  /* ---------- E5: real data with CI bands, p selector and readouts ---------- */
   (function () {
-    const svg = document.getElementById("chart-e5");
-    const D = {
-      ts_lr: { N0: [.7775, .779, .7818, .7826, .7812], N1: [.7302, .7682, .7905, .7674, .7361], N3: [.7329, .7367, .738, .7361, .7374] },
-      bp_lr: { N0: [.7412, .7438, .7456, .7427, .7413], N1: [.7248, .7567, .7822, .7595, .7311], N3: [.7446, .7401, .747, .7461, .7479] },
-    };
     const P = [0.1, 0.25, 0.5, 0.75, 0.9];
+    const D = {
+      ts_lr: {
+        N0: [.7775, .779, .7818, .7826, .7812], N0c: [[.742, .812], [.743, .813], [.747, .815], [.748, .816], [.746, .815]],
+        N1: [.7302, .7682, .7905, .7674, .7361], N1c: [[.692, .764], [.725, .808], [.747, .83], [.728, .802], [.705, .764]],
+        N3: [.7329, .7367, .738, .7361, .7374], N3c: [[.692, .772], [.696, .776], [.698, .776], [.696, .774], [.698, .775]],
+      },
+      bp_lr: {
+        N0: [.7412, .7438, .7456, .7427, .7413], N0c: [[.701, .78], [.704, .782], [.707, .784], [.703, .781], [.702, .78]],
+        N1: [.7248, .7567, .7822, .7595, .7311], N1c: [[.689, .758], [.717, .793], [.738, .823], [.719, .797], [.697, .762]],
+        N3: [.7446, .7401, .747, .7461, .7479], N3c: [[.698, .79], [.695, .784], [.702, .791], [.701, .79], [.702, .793]],
+      },
+    };
     const NAMES = { N0: "N0 · no normalisation", N1: "N1 · test-stream statistics", N3: "N3 · 30-s rest calibration" };
     const LC = { N0: C("--gray"), N1: C("--warm"), N3: C("--teal") };
-    const W = 860, H = 340, m = { l: 52, r: 210, t: 14, b: 44 };
-    const x = scale(0.1, 0.9, m.l + 10, W - m.r);
-    const y = scale(0.71, 0.80, H - m.b, m.t);
-    function draw(model) {
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const svg = document.getElementById("chart-e5"), ro = document.getElementById("e5-ro");
+    const W = 860, H = 320, m = { l: 52, r: 200, t: 14, b: 44 };
+    const x = scale(0.1, 0.9, m.l + 14, W - m.r);
+    const y = scale(0.68, 0.84, H - m.b, m.t);
+    let model = "ts_lr", pi = 0, prevVals = null;
+    const setP = segmented("e5-p", v => { pi = +v; draw(); });
+    function draw() {
+      clear(svg);
       const g = el("g", { class: "grid" }, svg);
-      [0.72, 0.74, 0.76, 0.78, 0.80].forEach(v => {
-        el("line", { x1: m.l, x2: W - m.r + 10, y1: y(v), y2: y(v) }, g);
+      [0.70, 0.74, 0.78, 0.82].forEach(v => {
+        el("line", { x1: m.l, x2: W - m.r + 14, y1: y(v), y2: y(v) }, g);
         el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "lbl" }, svg, v.toFixed(2));
       });
-      P.forEach(p => el("text", { x: x(p), y: H - 20, "text-anchor": "middle", class: "lbl" }, svg, p));
-      el("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle", class: "lbl" }, svg, "fraction of task windows in the test stream (p)");
-      el("line", { x1: x(0.5), x2: x(0.5), y1: m.t, y2: H - m.b, stroke: C("--ink-3"), "stroke-dasharray": "3 4" }, svg);
-      el("text", { x: x(0.5) + 6, y: m.t + 10, class: "lbl" }, svg, "STEW is always here");
+      P.forEach(p => el("text", { x: x(p), y: H - 22, "text-anchor": "middle", class: "lbl" }, svg, p));
+      el("text", { x: (m.l + W - m.r) / 2, y: H - 3, "text-anchor": "middle", class: "lbl" }, svg, "task share of the test stream (p)");
+      el("line", { x1: x(.5), x2: x(.5), y1: m.t, y2: H - m.b, stroke: C("--ink-3"), "stroke-dasharray": "3 4" }, svg);
+      el("text", { x: x(.5) + 6, y: m.t + 10, class: "lbl" }, svg, "every STEW subject");
+      el("rect", { x: x(P[pi]) - 16, y: m.t, width: 32, height: H - m.b - m.t, rx: 6, fill: C("--ink"), opacity: .06 }, svg);
+      const order = ["N0", "N3", "N1"];
+      order.forEach(k => {
+        const v = D[model][k], c = D[model][k + "c"];
+        const band = c.map((q, i) => `${x(P[i])},${y(q[1])}`).concat(c.slice().reverse().map((q, j) => `${x(P[4 - j])},${y(q[0])}`)).join(" ");
+        el("polygon", { points: band, fill: LC[k], opacity: k === "N1" ? .12 : .07 }, svg);
+      });
       const ends = [];
-      ["N0", "N3", "N1"].forEach(k => {
-        const v = D[model][k];
+      order.forEach(k => {
+        const v = D[model][k], c = D[model][k + "c"];
         el("polyline", { points: v.map((a, i) => `${x(P[i])},${y(a)}`).join(" "), fill: "none", stroke: LC[k], "stroke-width": k === "N1" ? 3.5 : 2.5, "stroke-linejoin": "round" }, svg);
         v.forEach((a, i) => {
-          const c = el("circle", { cx: x(P[i]), cy: y(a), r: 5, fill: LC[k], stroke: "#fff", "stroke-width": 2 }, svg);
-          el("title", {}, c, `${NAMES[k]} · p = ${P[i]}: ${a.toFixed(3)}`);
+          const dot = el("circle", { cx: x(P[i]), cy: y(a), r: i === pi ? 7 : 5, fill: LC[k], stroke: "#fff", "stroke-width": 2 }, svg);
+          tipOn(dot, () => `<b>${NAMES[k]}</b><div class="r"><span>p = ${P[i]}</span><span>${f3(a)}</span></div>${ci(c[i])}<div class="ci">${i === 2 ? "balanced stream" : ((a - v[2]) * 100 >= 0 ? "+" : "−") + Math.abs((a - v[2]) * 100).toFixed(1) + " pts vs p = 0.5"}</div>`);
+          dot.addEventListener("click", () => { pi = i; setP(i); draw(); });
         });
         ends.push({ k, y: y(v[4]) });
       });
       ends.sort((a, b) => a.y - b.y);
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
-      ends.forEach(e => { const t = el("text", { x: x(0.9) + 14, y: e.y + 4, class: "val" }, svg, NAMES[e.k]); t.style.fill = LC[e.k]; });
-      const n1 = D[model].N1, drop = ((n1[2] - Math.min(n1[0], n1[4])) * 100).toFixed(1);
-      el("text", { x: x(0.18), y: y(n1[0]) + 22, "text-anchor": "middle", class: "lbl" }, svg, `−${drop} pts`).style.fill = LC.N1;
+      ends.forEach(e => { el("text", { x: x(0.9) + 16, y: e.y + 4, class: "val" }, svg, NAMES[e.k]).style.fill = LC[e.k]; });
+      // readouts with tweened numbers
+      const vals = order.map(k => D[model][k][pi]);
+      ro.innerHTML = ["N0", "N1", "N3"].map(k => {
+        const v = D[model][k], d = (v[pi] - v[2]) * 100;
+        const cls = pi === 2 ? "flat" : (d < -1 ? "bad" : "flat");
+        const txt = pi === 2 ? "balanced stream (reference)" : `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} pts vs p = 0.5`;
+        return `<div class="ro"><div class="k"><i style="background:${LC[k]}"></i>${NAMES[k]}</div><div class="v" data-k="${k}">${f3(v[pi])}</div><div class="dlt ${cls}">${txt}</div></div>`;
+      }).join("");
+      if (prevVals) {
+        const from = prevVals, to = Object.fromEntries(["N0", "N1", "N3"].map(k => [k, D[model][k][pi]]));
+        tween(400, kk => ro.querySelectorAll(".v").forEach(n => { const k = n.dataset.k; n.textContent = f3(from[k] + (to[k] - from[k]) * kk); }));
+      }
+      prevVals = Object.fromEntries(["N0", "N1", "N3"].map(k => [k, D[model][k][pi]]));
     }
-    draw("ts_lr");
-    document.querySelectorAll(".toggle button").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll(".toggle button").forEach(o => o.setAttribute("aria-pressed", o === b));
-      draw(b.dataset.model);
-    }));
+    segmented("e5-model", v => { model = v; draw(); });
+    draw();
   })();
 })();
 </script>
