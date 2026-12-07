@@ -1,0 +1,220 @@
+\documentclass[a4paper,twoside]{article}
+
+\usepackage{epsfig}
+\usepackage{subcaption}
+\usepackage{calc}
+\usepackage{amssymb}
+\usepackage{amstext}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{multicol}
+\usepackage{pslatex}
+\usepackage{apalike}
+\usepackage{algorithm2e}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[bottom]{footmisc}
+\usepackage{SCITEPRESS}
+
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{Rest, Identity, or Artefact? Auditing What {EEG} Workload Classifiers Learn on {STEW}}
+
+\author{\authorname{Anonymous Author(s)}
+\affiliation{Anonymous Institution}
+\email{anonymous@example.com}
+}
+
+\keywords{EEG, Mental Workload, Shortcut Learning, Data Leakage, Cross-Subject Evaluation, Normalisation, Brain-Computer Interfaces.}
+
+\abstract{STEW is a popular dataset for EEG workload classification. Accuracy scores on STEW range from chance to over 0.99. We investigate what classifiers find in this dataset, using a pre-specified protocol. Shifting from random window splits to leave-one-subject-out decreases our rest vs.\ task accuracy by 6--17 points, to 0.75--0.78 (for shallow classifiers). A single 2-s window can identify its subject out of 48 with up to 0.96 accuracy. Our three-level classification of workload, which achieves 0.71--0.80 on random splits, under leave-one-subject-out performs worse than a baseline that only knows if a window is rest or task. Artefact-prone features (delta and gamma) from lateral frontal and temporal electrodes retain 79--94 percent of the remaining above-chance accuracy, vs.\ 64--65 percent for cortical theta/alpha. Nested selection picks the same two channels (F8 and O2) for all held-out subjects. Drift within recordings is barely classifiable (up to 0.53). Normalising per subject using statistics from the test data takes advantage of STEW being perfectly 50/50 balanced. If the test data is 10 or 90 percent task, balanced accuracy decreases by 5--6 points; a 30-s rest calibration is unaffected. We encourage subject-wise evaluation, comparing to condition-aware baselines, controlling for artefacts, and normalising with calibration data.}
+
+\onecolumn \maketitle \normalsize \setcounter{footnote}{0} \vfill
+
+\section{\uppercase{Introduction}}
+\label{sec:introduction}
+
+\noindent Detecting a person's mental workload from their electroencephalography (EEG) signal might allow a system to better adapt to its user without disturbing their work. A frequently used public data set for this purpose is the Simultaneous Task EEG Workload (STEW) data set \cite{lim2018stew}, which contains EEG from 48 people acquired with a 14-channel consumer EEG headset while they were at rest and while performing a multitasking exercise (SIMKAP). Different models achieve varying levels of accuracy when classifying workload on STEW, ranging from over 99\% accurate \cite{fan2022eegtnet} to near chance level \cite{bocini2025graph}, in large part due to how they evaluate the model. If the data are split by segments, and training and test segments are taken from the same recording, models can achieve 99.8\% accuracy distinguishing rest from task in STEW. If instead subjects are used for evaluation, the same model only achieves 82.8\% accuracy \cite{fan2022eegtnet}.
+
+This discrepancy is part of a known issue in the field. When EEG data are split by segments, recording- and subject-specific information leaks into the test set \cite{brookshire2024leakage,kamrud2021partitioning,kapoor2023leakage}. When experiments are designed in blocks, classifiers may detect slow drifts in the signal rather than the intended phenomenon of interest \cite{li2021blockdesign}. As for STEW, a recent review of the workload literature suggests that models trained and tested on the same subjects might be simply identifying the subject \cite{pusica2025review}, and another study argues that workload should be evaluated on a subject-wise basis \cite{wosiak2025window}.
+
+But even when models are evaluated on a subject-wise basis, we still do not know whether they are detecting workload; there are at least three other possibilities in STEW. First, all participants contribute one block of rest and one block of task data, in that order, with the task block acquired $\sim$15 minutes after the rest block. If there are any slow trends in the signal over the course of a session, they will distinguish between rest and task data. Second, the task in STEW (SIMKAP) is a visual search exercise performed with mouse clicks, so participants have different oculomotor and muscle activity while performing the task than at rest. A frontal EEG headset without EMG or EOG references is sensitive to both of these. And third, when models normalise and align EEG data on a per-subject basis \cite{he2019euclidean,zanini2018transfer,albuquerque2022shift}, they typically do so using all of a test subject's data. But all participants are exactly half rest and half task data in STEW, so normalisations on a subject's test data incorporate the class balance of the data labels.
+
+In this paper, we quantify these effects rather than postulate about them. In particular, we:
+\begin{itemize}
+  \item Decompose accuracy on the STEW data set across four evaluation setups, from random, possibly overlapping segments to leave-one-subject-out (LOSO), across several types of classifiers (Riemannian, band-power, and exploratory convolutional/EEGNet).
+  \item Diagnose models for detecting subject identity from the same features they use for workload. Can the three-class rating task be solved by merely identifying subjects?
+  \item Control for drift in the signal, by distinguishing the first half of a subject's recording from the second half, again under LOSO.
+  \item Compare models' rest/task accuracy on artefact-prone (e.g., ocular and muscle-related) features with well-known cortical features of workload. Which channels in the headset are most informative?
+  \item See whether normalisations on a per-subject basis depend on the class balance of the test data stream. We also examine an alternative which does not depend on class balance, but only uses calibration data.
+\end{itemize}
+We fixed our analysis protocol (hypotheses, decision rules, features, models and hyperparameters) before running the confirmatory analyses. In summary, STEW is usable for decoding rest from task data across subjects, but our classifiers find no information about workload ratings beyond that. The rest/task information in STEW is largely available from features that are prone to artefacts, and normalising over all of a subject's data takes advantage of the data set's exact class balance.
+
+\section{\uppercase{Related Work}}
+
+\subsection{Workload Decoding on {STEW}}
+\noindent The original STEW dataset paper presents a subject-disjoint accuracy of 69\% on three levels of workload (derived from ratings), using band power features and support vector regression \cite{lim2018stew}. More recently, several deep learning approaches have shown near-perfect accuracy on the dataset when evaluated subject-dependently \cite{fan2022eegtnet,siddhad2024transformer}. When evaluated on held-out subjects, accuracies drop to a range of 0.51--0.79, depending on the model architecture used \cite{bocini2025graph}. Band ratio metrics, such as frontal theta / parietal alpha, do not generalise well to held-out subjects \cite{raufi2022ratios}.
+
+\subsection{Data Leakage and Evaluation Errors in {EEG}}
+\noindent Data leakage between training and test sets is known to inflate the performance of deep learning models in EEG in clinical and translational applications \cite{brookshire2024leakage}. Decisions about data partitioning can alter cross-subject workload decoding performance \cite{kamrud2021partitioning}, and performance change across different subjects has been attributed to particular instances of distribution shift \cite{wang2024degradation}. Another common evaluation error is the use of block designs: if different conditions are collected in distinct blocks, a model can learn to discriminate blocks purely based on their temporal properties \cite{li2021blockdesign}. In general, data leakage is an ever-present threat to replicable science with machine learning \cite{kapoor2023leakage}; shortcut learning refers to the case where models use characteristics that are correlated with the class labels in a benchmark dataset, but not in the real world \cite{geirhos2020shortcut}.
+
+\subsection{Inter-Subject Variability in {EEG} and Normalisation}
+\noindent EEG signals are highly person-dependent. People's identities can be decoded almost perfectly from as few as four frontal EEG channels \cite{jayarathne2020identification}. Several common methods for addressing this include aligning subjects to some reference in an EEG space: Euclidean alignment \cite{he2019euclidean}, Riemannian re-centering \cite{zanini2018transfer}, and subject-wise feature whitening, which achieved the highest subject-disjoint accuracy in a workload decoding study \cite{albuquerque2022shift}. These methods fit to unlabelled EEG data, but depend on the class distribution of the data they are fit to. This is an issue explored in the context of label shift in machine learning classification \cite{saerens2002adjusting}, but it has received little attention in the context of EEG subject alignment.
+
+\section{\uppercase{Data and Methods}}
+
+\subsection{Data Set}
+\noindent The STEW data set \cite{lim2018stew} includes data from 48 male subjects wearing an Emotiv EPOC headset (14 channels: AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4; sampled at 128\,Hz). In the study, each subject relaxed for 3 minutes (eyes open) and then took an 18-minute multitasking test (SIMKAP). The released data include 2.5 minutes for each of the two conditions (the last three minutes of the SIMKAP test, with 15\,s shaved off each end). After each condition, subjects rated their workload on a scale from 1 to 9; ratings are missing for three subjects. The released data include the headset's DC offset (per-channel mean of between 3{,}611 and 4{,}946); they were recorded before the authors high-pass filtered and used artefact subspace reconstruction on the data, so we consider them raw.
+
+\subsection{Preprocessing and Features}
+\noindent We band-pass filtered each recording between 1 and 45\,Hz (zero-phase FIR filter, MNE \cite{gramfort2013mne}) and re-referenced to the common average, but we did not remove artefacts, as they are one of our effects of interest. We split the data into non-overlapping 2-s windows (75 per recording); we also used overlapping windows (50\%) in our leakiest split. We extracted two kinds of features from each window:
+\begin{itemize}
+  \item Log Welch band power, from 1-s segments with 50\% overlap (delta: 1--4\,Hz; theta: 4--8\,Hz; alpha: 8--13\,Hz; beta: 13--30\,Hz; gamma: 30--45\,Hz) for each channel (70 features);
+  \item The 14$\times$14 spatial covariance matrix with oracle approximating shrinkage \cite{chen2010oas}.
+\end{itemize}
+
+\subsection{Classifiers}
+\noindent In all classifiers, we used pre-specified (i.e., non-tuned) hyperparameters. We used four classifiers:
+\begin{itemize}
+  \item TS-LR: Project the covariance matrices into tangent space at the Riemannian mean of the training data \cite{barachant2012multiclass}, standard scale, then L2 logistic regression with $C=1$.
+  \item BP-LR: The same logistic regression applied to band power features.
+  \item BP-HGB: Histogram gradient boosting on band power, with default hyperparameters, except early stopping was turned off.
+  \item EEGNet-8,2 \cite{lawhern2018eegnet}, trained on per-channel standardised raw data windows for 30 epochs (Adam, learning rate $10^{-3}$, batch size 64).
+\end{itemize}
+
+\subsection{Evaluation Regimes (E1)}
+\noindent We evaluate rest vs.\ task under four regimes:
+\begin{itemize}
+  \item S1: random 5-fold cross-validation over overlapping windows;
+  \item S2: same as S1 but over non-overlapping windows;
+  \item S3: temporal split within recordings. Use the first 70\% of windows in each recording to train; the rest (with a one-window gap) to test;
+  \item S4: LOSO.
+\end{itemize}
+
+\subsection{Diagnostics}
+\noindent\textbf{Identity (E2).} We examine whether a model can identify the subject (48 classes, base rate 2.1\%) from their recordings, both within condition (using the temporal split) and across conditions (i.e., training on rest, testing on task, and vice versa). For the three-class workload rating task (three classes: ratings of 1--3, 4--6 and 7--9, one label per recording; 45 subjects have ratings), we compare S2 and LOSO to the majority class baseline. We also implement an \emph{identity oracle} under S2 that, when provided a data window, predicts which recording it comes from and returns that recording's label. We include two control experiments for this task. First, we implement a condition-aware baseline that predicts the majority rating for whichever condition the data window comes from; it is computed from the training participants only and is given each window's true condition. Second, we consider only SIMKAP (task) recordings, so that each subject has only one label.
+
+\noindent\textbf{Drift (E3).} Under LOSO, we classify the first (windows 0--36) vs.\ second half (38--74) of each recording, for rest and task separately. Neither half of a recording differs in task requirements, so classifying half against half above chance indicates that we can detect drift within a recording.
+
+\noindent\textbf{Artefacts (E4).} Under LOSO, we compare three subsets of band power features:
+\begin{itemize}
+  \item All band power (70 features);
+  \item A subset prone to picking up artefacts, comprising delta and gamma band powers at AF3, AF4, F7, F8, T7 and T8, F7$-$F8 bipolar delta power (a proxy for horizontal EOG), and average AF3/AF4 delta power (a proxy for blinks);
+  \item A more cortical subset, comprising theta and alpha band powers at F3, F4, P7, P8, O1 and O2.
+\end{itemize}
+For each subset, we report their above-chance proportion of the accuracy of the full model, i.e., $(a_{\text{subset}}-0.5)/(a_{\text{all}}-0.5)$.
+
+\noindent\textbf{Normalisation and label proportion (E5).} Under LOSO, we compare three data normalisations:
+\begin{itemize}
+  \item N0: No normalisation;
+  \item N1: Normalise band power per subject (z-score) or re-center covariances in Riemannian space, using statistics from the same stream of data being evaluated (as is commonly done for normalisation);
+  \item N3: As N1, but computed using a 30-s calibration period at the beginning of the rest period.
+\end{itemize}
+Training subjects are normalised in the same way as the test subject. For each test subject, we sample streams of 40 windows from their data, with task proportion $p\in\{0.1,0.25,0.5,0.75,0.9\}$ (20 test streams for each $p$), excluding the calibration windows. We score our model on each stream using balanced accuracy, which is independent of $p$ for a given model. If we see performance dip from its $p=0.5$ level, then normalisation must be a function of the data stream's class balance.
+
+\noindent\textbf{Channels (E6).} Under LOSO, we score each channel's five band powers, in isolation, with BP-LR. We then use a greedy forward selection (using an inner LOSO over only the 47 training subjects) to select a pair of channels, and evaluate them on the held-out subject. In an exploratory follow-up, we score all 70 channel-band combinations in isolation.
+
+\subsection{Statistics}
+\noindent All our performance metrics are computed on a per-subject basis and summarised with 95\% bootstrap confidence intervals over subjects (we took 10{,}000 bootstrap samples). We compare metrics with two-sided Wilcoxon signed-rank tests across subjects, with Holm-correction applied within each experiment (our drift test, E3, was a one-sided test against 0.5). We used a fixed random seed (42). We logged all departures from our pre-specified analysis protocol, including those made after taking a look at the data; we mark every contrast that was not pre-specified as exploratory.
+
+Our protocol pre-specified four decision rules.\footnote{Labels follow the protocol, in which E1 is descriptive (so there is no H1) and no method N2 is defined.} H2 (subject identity is sufficient to predict workload ratings) requires we identify subjects correctly inside conditions at least 90\% of the time, get workload ratings correct at least 90\% of the time across task recordings under S2, and be no more than 5 points above (or below) the majority baseline under LOSO. H3 (we can detect drift within recordings) requires we classify half recordings against half recordings above 0.5 in rest (Holm-corrected $p<0.05$). H4 (we mainly pick up on artefact-prone features) requires artefact-prone features' above-chance proportion of full model accuracy to be at least 0.8. H5 (normalising data streams depends on their label proportion) requires N1's performance at $p=0.1$ and $0.9$ to dip below its $p=0.5$ performance by more than the half-width of its CI, but N3 to not vary. We will publish our analysis code with the final version of this work, as well as this protocol and any logged departures.
+
+\section{\uppercase{Results}}
+
+\subsection{Evaluation Regime (E1)}
+\noindent Table~\ref{tab:e1} shows rest vs.\ task accuracy in the four evaluation regimes. For our shallow models, overlapping windows of time (S1) offer at most a 1.4-point advantage over non-overlapping random windows (S2), while using the temporal evaluation split (S3) costs 1.4--2.4 points in accuracy. Evaluating by holding out individual participants (S4) costs the most. Between S2 and S4, we see a decrease in accuracy of 5.7 points for TS-LR (0.840$\rightarrow$0.783), 6.7 points for BP-LR (0.815$\rightarrow$0.748) and 16.5 points for BP-HGB (0.930$\rightarrow$0.765) (all Holm $p<10^{-7}$). Our most flexible model benefits most from random evaluation; this is what we would expect if it uses some recording-specific information (Section~\ref{sec:e2}). Under LOSO, our shallow models achieve accuracies in the range 0.75--0.78.
+
+Our deep model, EEGNet, trained with a pre-specified schedule of 30 epochs and no other tuning, did not outperform our shallow models in any regime (0.68--0.78). The difference between S2 and S4 was not significant for EEGNet (Holm $p=0.26$). Moreover, its accuracy was erratic across regimes; S3, with less training data than S2, had higher accuracy than S2. We suspect our pre-specified training schedule did not consistently train EEGNet, and so we do not interpret its performance. None of our models come remotely close to the 99.8\% accuracy reported for a deep model with a subject-dependent evaluation scheme \cite{fan2022eegtnet}.
+
+\begin{table*}[t]
+\caption{Rest vs.\ task accuracy by evaluation regime (E1), mean [95\% CI] across 48 participants. EEGNet results are exploratory.}
+\label{tab:e1}
+\centering\small
+\input{tables/table_e1.tex}
+\end{table*}
+
+\subsection{Identity (E2)}
+\label{sec:e2}
+\noindent We can identify a single 2-s window's participant out of a group of 48 very accurately (96\% with TS-LR and 92\% with BP-LR) within their rest recording, and at 88\% within their task recording (chance = 2.1\%; Table~\ref{tab:e2}). How well does participant identity generalise across conditions? When we train on a participant's data in one condition and evaluate in the other, we achieve moderate accuracy of 25--33\% (12--16 times chance). So most participant-specific information identifying them is within a recording; to a lesser extent, some generalises across conditions.
+
+\begin{table}[t]
+\caption{Identity analysis (E2): accuracy (mean [95\% CI] across participants). Within-condition identification uses the temporal split. Rating comparisons are based on the subset of 45 participants with ratings. Majority baselines are independent of models.}
+\label{tab:e2}
+\centering\small
+\input{tables/table_e2.tex}
+\end{table}
+
+This information about a recording is enough to solve our rating task when we split windows at random. Direct classifiers on this task achieve 71--72\% accuracy under random evaluation. An \emph{identity oracle}, which only predicts which recording a window comes from and returns that recording's rating, achieves 95--96\% accuracy under the same evaluation regime. Under LOSO, the direct classifiers' accuracy drops to 55\%, which is worse than a simple rule that only knows if a window comes from a rest or task recording, and predicts the most common rating for that condition (74\%; exploratory paired Wilcoxon, Holm $p<0.001$ for both models). That rule is given each window's true condition. In an exploratory follow-up, we gave it the condition predicted by our rest/task classifiers instead (0.74--0.78 accurate on these 45 participants): this achieves 56--57\%, no different from the direct classifiers (Holm $p=0.74$). So our direct rating classifiers do no better than decoding rest vs.\ task.
+
+If we limit our rating task to just SIMKAP recordings, on which each participant has only one label, we can more directly explore participant identity. We get 78--80\% accuracy under random evaluation, but only 54--55\% under LOSO, indistinguishable from a simple baseline that always predicts the most common rating (56\%). Our classifiers do not find any information about the ratings in our data that generalises to new individuals, apart from the rest vs.\ task comparison. Our accuracy under random splits on this task is in line with recognising individuals: each participant is associated with one rating label, and we recognise individuals 88\% of the time within task recordings. By our pre-specified rule, H2 is not supported. We classify participants above our 90\% threshold within their rest recordings, but narrowly fail within their task recordings (88\%), and on task recordings under S2 our direct rating classifiers reach 78--80\%, below the 90\% we pre-specified. We do meet our LOSO threshold. So the route to solve our task through recording identity exists (95\% for an oracle), but our direct classifiers fall well short of it (71--72\%).
+
+\subsection{Within-Recording Drift (E3)}
+\noindent Under LOSO, we separated the first half vs.\ second half within the same recording with similar results across all models and both conditions (0.50--0.53). For the rest condition, no model was above chance after Holm correction (max 0.523, $p=0.081$); for the task condition, only TS-LR was (0.530, $p=0.023$). So in-recording drift is not a consistent cross-participant signal, and our results do not support H3. This analysis says nothing about drift between the first and second blocks (which are separated by $\sim$15 minutes and always occur in this order).
+
+\subsection{Artefact-Prone vs.\ Cortical Features (E4)}
+\noindent Together, our 70 band-power features distinguish rest vs.\ task under LOSO with 0.748 (BP-LR) and 0.765 (BP-HGB) accuracy (Figure~\ref{fig:e4}). Our 14 artefact-prone features (the delta and gamma band powers at AF3, AF4, F7, F8, T7 and T8, as well as the 2 ocular proxies) achieve similar accuracy (0.697 and 0.750 respectively), recovering 79\% and 94\% of the above-chance accuracy of all features, and are not significantly worse than the full set (Holm $p=0.056$ and $0.16$).
+
+Our 12 cortical theta and alpha features achieve 0.661 and 0.670, or 65\% and 64\% of the above-chance accuracy of all the features. These are significantly worse than all features for both models (Holm $p<0.001$). They are also worse than our artefact-prone features for BP-HGB ($p=0.022$), but not BP-LR ($p=0.16$). Our artefact-prone features meet our pre-specified threshold of 80\% with BP-HGB, and narrowly fail it with BP-LR, so H4 is supported for BP-HGB only. Since the two subsets' proportions sum to well over 100\%, they carry overlapping information: each proportion shows how much accuracy a subset retains on its own, not a share of the full model's accuracy.
+
+Our pre-specified subsets differ in both electrode location and frequency band. In an exploratory $2\times2$ follow-up (same channel groups and band pairs, without the ocular proxies), location matters more than band: lateral frontal/temporal channels outperform the cortical channels by 3.6 points (BP-LR, Holm $p=0.11$) and 6.6 points (BP-HGB, $p=0.010$), whereas theta/alpha slightly outperforms delta/gamma (by 3--4 points; Holm $p=0.09$--$0.11$). Lateral theta/alpha alone reaches 0.695 and 0.733. The two ocular proxies add 4 points to lateral delta/gamma (0.659$\rightarrow$0.697 and 0.708$\rightarrow$0.750). So the information sits mainly at lateral sites where ocular and muscle activity are typically strong, but not specifically in the delta and gamma bands. Our results locate where the information is, but not where it comes from.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_e4_artefacts.pdf}
+\caption{Rest vs.\ task accuracy, by leave-one-subject-out evaluation, for all band-power features, artefact-prone features and cortical features (mean and 95\% CI across 48 participants; dashed line: chance).}
+\label{fig:e4}
+\end{figure}
+
+\subsection{Channels (E6)}
+\noindent Individual channels distinguish rest vs.\ task under LOSO, from 0.566 (T7) to 0.700 (F8). The best channels are F8 (0.700) and O2 (0.696); the frontal channels F3 and F4 get 0.587. We greedily selected channels for each held-out participant, within a nested cross-validation. Greedy selection picked channels F8 and O2 in all 48 outer folds. This specific 2-channel subset achieves 0.737 [0.701, 0.773] accuracy, close to our model using all 70 features (exploratory, paired difference vs.\ all features: $-0.011$ [$-0.040$, $0.015$], Wilcoxon $p=0.62$).
+
+In an exploratory analysis of channel $\times$ band combinations, gamma performs best (0.62--0.64) at all posterior channels (P7, P8, O1 and O2), and occipital alpha performs moderately (0.55--0.56). All bands perform moderately-to-strongly (0.63--0.69) at channel F8. Single-feature LOSO accuracies can be below 0.5 if a feature's effect is in opposite directions in different participants; alpha at F3 performs at 0.40, for example. Our scores tell us how consistently a feature distinguishes rest and task, across participants, but not the magnitude of the effect in each participant. Scalp gamma can arise from saccadic spike potentials \cite{yuvalgreenberg2008saccades}. Muscle activity is broadband and strongest at peripheral locations near the active muscles \cite{goncharova2003emg}. For a lateral frontal or posterior channel, both are more plausible explanations than cortical workload, but we cannot distinguish between them in our data.
+
+\subsection{Normalisation and Class Balance (E5)}
+\noindent Without normalisation, models' balanced accuracy is unaffected by the fraction $p$ of task windows in the test stream (TS-LR 0.778--0.783; BP-LR 0.741--0.746; Figure~\ref{fig:e5}). Normalising to a 30-s rest calibration (N3) is similarly unaffected by $p$ (0.733--0.738 and 0.740--0.748).
+
+But normalising to the test stream's own statistics (N1) is different: models' balanced accuracy is highest when the stream is class-balanced ($p=0.5$; 0.790 and 0.782), and decreases by 5--6 points when $p=0.1$ or $0.9$ ($-0.060$ and $-0.054$ for TS-LR, $-0.057$ and $-0.051$ for BP-LR; all Holm $p<10^{-4}$). Normalising to a rest calibration (N3) is within a mere 0.005 of its balanced performance at $p=0.1$ and $0.9$, and H5 is supported for both models. Normalising to the test stream's own statistics has this $p$-dependence because of the way it is calculated: when the stream is balanced ($p=0.5$) the mean (per-subject) of the stream is halfway between the class means, and subtracting it centres data on the decision boundary. When the stream is biased toward task windows ($p=0.9$), the stream mean shifts in the direction of the task class, and task data are shifted toward the decision boundary. Formally, for mean-centring, a stream with task fraction $p$ has mean $\mu_p=(1-p)\mu_{\text{rest}}+p\mu_{\text{task}}$, so $\mu_p-\mu_{0.5}=(p-0.5)(\mu_{\text{task}}-\mu_{\text{rest}})$: the shift lies along the class difference and grows with $|p-0.5|$, although neither class's distribution has changed. Z-scoring also divides by a stream variance that depends on $p$, and Riemannian re-centering has no such closed form; for both, we show the effect empirically. Every participant in STEW contributes exactly $p=0.5$, so if we normalise to all of a participant's data we always evaluate at the unique value of $p$ for which it is most advantageous.
+
+How much is there to lose by normalising to the stream's own statistics (N1)? We compare it with no normalisation in an exploratory analysis (Holm-corrected over 20 tests). At $p=0.5$, N1 improves accuracy by $+0.9$ points for TS-LR and $+3.7$ points for BP-LR; neither is significant after correction. At $p=0.1$ or $0.9$, N1 decreases accuracy by 4.7 and 4.5 points for TS-LR ($p=0.013$ and $0.0018$), and by 1.6 and 1.0 points for BP-LR (not significant). Normalising to a rest calibration is not affected by $p$. But for TS-LR, it is about 4 points below no normalisation (at all $p$; not significant after correction).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_e5_normalisation.pdf}
+\caption{Within-participant differences in balanced accuracy, relative to the balanced case, as a function of fraction $p$ of task windows in the test stream, for no normalisation (N0), normalising to the stream's own statistics (N1) and to a 30-s rest calibration (N3). Mean and 95\% bootstrap CI for paired differences across 48 participants.}
+\label{fig:e5}
+\end{figure}
+
+\section{\uppercase{Discussion}}
+
+\noindent\textbf{What does STEW capture across subjects?} In STEW, rest and task are distinguishable across subjects (LOSO) with accuracies of 0.75--0.78. That is, there is a cross-subject signal on STEW. However, our identity, artefact and channel controls argue against workload being the driver of the signal's accuracy. Our classifiers find no cross-subject signal in the rating labels beyond the condition: on STEW, under LOSO, no classifier beats a rule that only knows the condition, and in task recordings alone, classifiers match the majority class baseline. On the same labels, the identity oracle shows that recognising the recording is enough to reach our random split accuracies, although we did not test whether our classifiers rely on it. The original STEW paper reports a higher subject-disjoint accuracy on the same three levels (69\%) than our direct classifiers \cite{lim2018stew}, using artefact-cleaned data, longer windows, feature selection and support vector regression on a single split with 9 test participants. That figure does not exceed what the condition alone gives in our evaluation (74\%, 95\% CI 67--82\%), although the test participants differ, so this is not a controlled comparison. We cannot rule out that other methods find rating information beyond the condition, but neither result shows it.
+
+Within the rest/task contrast, most of the signal is available from artefact-prone features alone, and from two specific EEG channels, F8 and O2 (at O2, gamma best distinguishes rest and task). Exploratory analyses attribute this mainly to electrode location rather than to frequency band. A frontal EEG headset (without EOG or EMG references) cannot distinguish between saccades, muscle tension, and cortical activity in these channels. We do not assert that our signal is artefactual. We only assert it is where artefacts are, and that cortical theta and alpha features distinguish rest and task less consistently across subjects (significantly so only for BP-HGB).
+
+\noindent\textbf{Implications for papers on STEW.} The rest/task contrast in STEW has confounds other than workload, including visual stimuli, eye movements, and mouse interactions, as well as time spent on the experiment so far. High accuracy on this contrast shows that rest and task differ in some way, but not necessarily that a model is capturing workload. On the random split, we also find that flexible models benefit from this split (BP-HGB had a 16.5-point improvement from the random split, vs.\ 6--7 points for linear models). The rating task seems like a more fine-grained workload prediction task, but it mostly just mirrors the condition (three rating levels), and on ratings, the random split accuracy is consistent with recognising the recording. So we recommend evaluating methods on subject-disjoint splits (and against the baselines reported here).
+
+\noindent\textbf{Normalisation and class imbalance.} Per-subject normalisation (and alignment) methods are popular to combat subject variability \cite{he2019euclidean,zanini2018transfer,albuquerque2022shift}. If normalisation statistics are computed on the same data being evaluated, they implicitly incorporate the class distributions of this data, making them sensitive to label shift \cite{saerens2002adjusting}. For STEW, which is perfectly class-balanced per subject, normalisations are always evaluated on their best-case scenario for class imbalance. Their small advantage over no normalisation (not significant after correction) vanishes or even reverses when test data are class-imbalanced (the same test applies to any benchmark with per-subject class-balanced blocks). To avoid this issue, normalisation statistics can be computed using calibration data: for TS-LR, this costs $\sim$4 points, not significant in a corrected test.
+
+\noindent\textbf{Our recommendations.} For STEW or other block-based datasets, we recommend the following:
+\begin{itemize}
+  \item report subject-disjoint model accuracy, in addition to any random split;
+  \item when evaluating on ratings, report results against our condition-aware and task-only baselines;
+  \item report model accuracy on artefact-prone and cortical features, or record EOG and EMG;
+  \item compute normalisation statistics only on calibration data, or report model accuracy at different class proportions in the test data;
+  \item when developing new datasets, counterbalance block order and interleave conditions.
+\end{itemize}
+
+\noindent\textbf{Limitations.} Our audit is on one dataset (48 male participants), with a single block per condition, in a fixed order. This means we cannot dissociate drift between blocks from the task itself. Our subsets of artefact-prone features are proxies, based on electrode location and frequency band. Without recording EOG, EMG, or eye tracking, artefactual and cortical signals can overlap. We did not investigate if removing artefacts (e.g., using ASR or ICA) removes this effect. We did not tune any model hyperparameters, meaning our absolute model accuracies are not optimal. Rather, our audit compares different regimes and feature sets (not models). We did not tune EEGNet, and it trained poorly in our fixed training schedule. This audit thus does not say much about deep models. Our channel-by-band and location-by-band results, EEGNet results, and comparisons against no normalisation are exploratory.
+
+\section{\uppercase{Conclusion}}
+\noindent In subject-disjoint testing, STEW can be used to decode rest vs.\ task at 0.75--0.78 accuracy, but our classifiers did not demonstrate workload decoding beyond the condition. Most of the information about rest vs.\ task is retained by artefact-prone features alone, and by two channels alone (F8 and O2). Normalising over all of a participant's data is at its best on STEW because participants are perfectly balanced; on imbalanced test data, it loses 5--6 points. These sanity checks are easy to perform, and we would recommend including them when publishing new results on STEW or other block-design experiments.
+
+\section*{\uppercase{Acknowledgements}}
+\noindent \TBD{Check and complete before submission.} Claude (Anthropic) was used to review the manuscript and its analysis code, to edit wording in Sections~1--5, and to write the script for the exploratory location-by-band analysis (Section~4.4), whose results the authors checked. \TBD{Add any other AI use: tool, parts of the paper or code, and how it was used.} The authors take full responsibility for the content.
+
+\bibliographystyle{apalike}
+{\small
+\bibliography{references}}
+
+\end{document}

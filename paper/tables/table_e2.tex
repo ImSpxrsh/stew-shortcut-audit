@@ -1,0 +1,24 @@
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Test & TS-LR & BP-LR \\
+\midrule
+\multicolumn{3}{@{}l}{Subject ID (48-way, chance 0.021)} \\
+Within rest & 0.958 [0.94, 0.97] & 0.922 [0.89, 0.95] \\
+Within task & 0.879 [0.85, 0.91] & 0.881 [0.85, 0.91] \\
+Train rest, test task & 0.254 [0.18, 0.33] & 0.283 [0.20, 0.36] \\
+Train task, test rest & 0.288 [0.22, 0.36] & 0.333 [0.24, 0.43] \\
+\midrule
+\multicolumn{3}{@{}l}{Rating, both recordings (3-class)} \\
+S2 random & 0.723 [0.68, 0.76] & 0.706 [0.67, 0.74] \\
+S2 identity oracle & 0.956 [0.95, 0.97] & 0.952 [0.94, 0.96] \\
+S4 LOSO & 0.551 [0.50, 0.61] & 0.549 [0.50, 0.60] \\
+Majority & \multicolumn{2}{c}{0.467 [0.42, 0.50]} \\
+Condition-aware & \multicolumn{2}{c}{0.744 [0.67, 0.82]} \\
+\midrule
+\multicolumn{3}{@{}l}{Rating, task recordings only} \\
+S2 random & 0.799 [0.75, 0.85] & 0.775 [0.72, 0.83] \\
+S4 LOSO & 0.547 [0.46, 0.63] & 0.537 [0.44, 0.63] \\
+Majority & \multicolumn{2}{c}{0.556 [0.40, 0.69]} \\
+\bottomrule
+\end{tabular}
