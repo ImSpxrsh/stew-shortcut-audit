@@ -12,7 +12,7 @@ from .evaluate import (
     loso_splits, out_of_fold, per_subject_accuracy, random_splits, temporal_split,
 )
 from .models import MODEL_INPUT
-from .stats import holm, summarise, wilcoxon_paired, wilcoxon_vs
+from .stats import complete_pivot, holm, summarise, wilcoxon_paired, wilcoxon_vs
 
 logger = logging.getLogger(__name__)
 Feats = Dict[str, np.ndarray]
@@ -48,7 +48,7 @@ def run_e1(ws: WindowSet, ws_ov: WindowSet, feats: Feats, feats_ov: Feats, cfg: 
         summary[f"{model}/{split}"] = summarise(grp["score"], cfg.n_boot, cfg.seed)
     pvals: Dict[str, float] = {}
     for model in E1_MODELS:
-        piv = frame[frame.model == model].pivot(index="subject", columns="split", values="score")
+        piv = complete_pivot(frame[frame.model == model], "split", f"E1 {model}")
         pvals[f"{model}/S2_vs_S4"] = wilcoxon_paired(piv["S2_random"], piv["S4_loso"])
     summary["p_holm"] = holm(pvals)
     return summary, frame

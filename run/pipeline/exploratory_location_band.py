@@ -17,7 +17,7 @@ import pandas as pd
 from stew_audit import ExperimentConfig, FeatureFactory, build_windows
 from stew_audit.evaluate import loso_splits, out_of_fold, per_subject_accuracy
 from stew_audit.features import select_bp
-from stew_audit.stats import holm, summarise, wilcoxon_paired
+from stew_audit.stats import complete_pivot, holm, summarise, wilcoxon_paired
 
 
 def main() -> None:
@@ -46,7 +46,7 @@ def main() -> None:
     frame = pd.DataFrame(rows)
     summary, pvals = {}, {}
     for model in ("bp_lr", "bp_hgb"):
-        piv = frame[frame.model == model].pivot(index="subject", columns="cell", values="score")
+        piv = complete_pivot(frame[frame.model == model], "cell", f"location x band {model}")
         for name in cells:
             summary[f"{model}/{name}"] = summarise(piv[name], cfg.n_boot, cfg.seed)
         loc = (piv.lateral_dg + piv.lateral_ta) / 2 - (piv.cortical_dg + piv.cortical_ta) / 2

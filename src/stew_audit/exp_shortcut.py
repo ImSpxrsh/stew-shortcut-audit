@@ -12,7 +12,7 @@ from .evaluate import loso_splits, out_of_fold, per_subject_accuracy
 from .features import eog_proxies, select_bp
 from .models import ModelFactory
 from .normalize import normalise, normalise_by_subject
-from .stats import holm, summarise, wilcoxon_paired
+from .stats import complete_pivot, holm, summarise, wilcoxon_paired
 
 logger = logging.getLogger(__name__)
 Feats = Dict[str, np.ndarray]
@@ -39,7 +39,7 @@ def run_e4(ws: WindowSet, feats: Feats, cfg: ExperimentConfig) -> Result:
     summary: Dict = {}
     pvals: Dict[str, float] = {}
     for model in ("bp_lr", "bp_hgb"):
-        piv = frame[frame.model == model].pivot(index="subject", columns="set", values="score")
+        piv = complete_pivot(frame[frame.model == model], "set", f"E4 {model}")
         for name in sets:
             summary[f"{model}/{name}"] = summarise(piv[name], cfg.n_boot, cfg.seed)
         all_m = piv["ALL"].mean()
@@ -90,7 +90,7 @@ def run_e5(ws: WindowSet, feats: Feats, cfg: ExperimentConfig) -> Result:
                 train = subj != s
                 clf = ModelFactory(model, cfg.seed)
                 clf.fit(f_train[train], y[train])
-                rest_pool = np.where((subj == s) & (y == REST) & (ws.position > cfg.calib_windows))[0]
+                rest_pool = np.where((subj == s) & (y == REST) & (ws.position >= cfg.calib_windows))[0]
                 task_pool = np.where((subj == s) & (y == TASK))[0]
                 calib_ref = f[(subj == s) & calib]
                 n_stream = _feasible_stream(cfg, len(rest_pool), len(task_pool))
@@ -115,7 +115,7 @@ def run_e5(ws: WindowSet, feats: Feats, cfg: ExperimentConfig) -> Result:
     for (model, method, p), grp in frame.groupby(["model", "method", "p_task"]):
         summary[f"{model}/{method}/p={p}"] = summarise(grp["score"], cfg.n_boot, cfg.seed)
     for (model, method), grp in frame.groupby(["model", "method"]):
-        piv = grp.pivot(index="subject", columns="p_task", values="score")
+        piv = complete_pivot(grp, "p_task", f"E5 {model}/{method}")
         for p_ext in (min(cfg.stream_props), max(cfg.stream_props)):
             pvals[f"{model}/{method}/p0.5_vs_p{p_ext}"] = wilcoxon_paired(piv[0.5], piv[p_ext])
     summary["p_holm"] = holm(pvals)

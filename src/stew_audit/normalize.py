@@ -3,7 +3,7 @@
 from typing import Optional
 
 import numpy as np
-from pyriemann.utils.base import invsqrtm
+from pyriemann.geometry.base import invsqrtm
 from pyriemann.geometry.mean import mean_riemann
 
 
