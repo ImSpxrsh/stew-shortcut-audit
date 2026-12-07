@@ -1,5 +1,7 @@
 # Rest, Identity, or Artefact? Auditing What EEG Workload Classifiers Learn on STEW
 
+Larry Zhang (Independent Researcher) · Revanth Kambhampati (Coppell High School) · Sparsh Roy (Hopewell Valley Central High School) · Ameer Abdulla (Independent Researcher)
+
 **Project page:** https://imspxrsh.github.io/stew-shortcut-audit/ · **Paper:** [`paper/main.pdf`](paper/main.pdf)
 
 Accuracies reported on [STEW](https://doi.org/10.1109/TNSRE.2018.2872924), a popular EEG workload dataset, range from chance to above 0.99. This repo contains a pre-specified audit of what classifiers actually learn there:

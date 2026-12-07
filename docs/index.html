@@ -60,6 +60,9 @@
   }
   h1 em { font-style: italic; color: var(--warm); }
   .authors { color: var(--ink-2); font-size: 15.5px; }
+  .authors .names { color: var(--ink); font-size: 16.5px; font-weight: 550; }
+  .authors .affils { font-size: 13.5px; color: var(--ink-3); margin-top: 4px; }
+  .authors sup { font-size: .68em; color: var(--teal); margin-left: 1px; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
@@ -254,7 +257,10 @@
     <div>
     <div class="kicker">ICPRAM 2027 · Submission</div>
     <h1>Rest, Identity, or <em>Artefact?</em> Auditing what EEG workload classifiers learn on STEW</h1>
-    <div class="authors">Anonymous Author(s)</div>
+    <div class="authors">
+      <div class="names">Larry Zhang<sup>1</sup> · Revanth Kambhampati<sup>2</sup> · Sparsh Roy<sup>3</sup> · Ameer Abdulla<sup>1</sup></div>
+      <div class="affils"><sup>1</sup>Independent Researcher, USA · <sup>2</sup>Coppell High School, USA · <sup>3</sup>Hopewell Valley Central High School, USA</div>
+    </div>
     <div class="btns">
       <a class="btn primary" href="https://github.com/ImSpxrsh/stew-shortcut-audit/blob/main/paper/main.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
