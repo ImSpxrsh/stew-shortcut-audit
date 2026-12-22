@@ -2,6 +2,8 @@
 
 Larry Zhang (Bellevue College) · Revanth Kambhampati (Coppell High School) · Sparsh Roy (Hopewell Valley Central High School; Department of Medicine, University of California, San Francisco, San Francisco, CA, USA) · Ameer Abdulla (Independent Researcher) · Bryan Bu (Department of Mathematics and Statistics, University of Massachusetts at Amherst, Amherst, MA, USA)
 
+All authors contributed equally and share first authorship.
+
 **Project page:** https://imspxrsh.github.io/stew-shortcut-audit/ · **Paper:** [`paper/main.pdf`](paper/main.pdf)
 
 Accuracies reported on [STEW](https://doi.org/10.1109/TNSRE.2018.2872924), a popular EEG workload dataset, range from chance to above 0.99. This repo contains a pre-specified audit of what classifiers actually learn there:
