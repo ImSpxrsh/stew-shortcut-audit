@@ -1,6 +1,6 @@
 # Rest, Identity, or Artefact? Auditing What EEG Workload Classifiers Learn on STEW
 
-Larry Zhang (Independent Researcher) · Revanth Kambhampati (Coppell High School) · Sparsh Roy (Hopewell Valley Central High School) · Ameer Abdulla (Independent Researcher)
+Larry Zhang (Independent Researcher) · Revanth Kambhampati (Coppell High School) · Sparsh Roy (Hopewell Valley Central High School; Department of Medicine, Division of Gastroenterology, University of California, San Francisco, San Francisco, CA, USA) · Ameer Abdulla (Independent Researcher)
 
 **Project page:** https://imspxrsh.github.io/stew-shortcut-audit/ · **Paper:** [`paper/main.pdf`](paper/main.pdf)
 
