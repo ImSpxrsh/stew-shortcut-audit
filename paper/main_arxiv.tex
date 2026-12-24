@@ -15,8 +15,15 @@
 \usepackage{xcolor}
 \usepackage[bottom]{footmisc}
 \usepackage{SCITEPRESS}
+\usepackage{fancyhdr}
+\usepackage[implicit=false,hidelinks]{hyperref}
+
+\fancypagestyle{icpram}{%
+  \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyhead[C]{\fontsize{8.5}{10}\selectfont\href{https://icpram.scitevents.org/}{\textcolor{blue!60!black}{Accepted at the 16th International Conference on Pattern Recognition Applications and Methods (ICPRAM 2027), Main Track}}}}
 
 \begin{document}
+\addtolength{\headsep}{-12pt}\setlength{\headheight}{12pt}\pagestyle{icpram}
 
 \title{Rest, Identity, or Artefact? Auditing What {EEG} Workload Classifiers Learn on {STEW}}
 
@@ -35,8 +42,8 @@
 
 \abstract{STEW is a popular dataset for EEG workload classification. Accuracy scores on STEW range from chance to over 0.99. We investigate what classifiers find in this dataset, using a pre-specified protocol. Shifting from random window splits to leave-one-subject-out decreases our rest vs.\ task accuracy by 6--17 points, to 0.75--0.78 (for shallow classifiers). A single 2-s window can identify its subject out of 48 with up to 0.96 accuracy. Our three-level classification of workload, which achieves 0.71--0.80 on random splits, under leave-one-subject-out performs worse than a baseline that only knows if a window corresponds to rest or to a task. Artefact-prone features (delta and gamma) from lateral frontal and temporal electrodes retain 79--94 percent of the remaining above-chance accuracy, vs.\ 64--65 percent for cortical theta/alpha. Nested selection picks the same two channels (F8 and O2) for all held-out subjects. Drift within recordings is barely classifiable (up to 0.53). Normalising per subject using statistics from the test data takes advantage of STEW being perfectly 50/50 balanced. If the test data is 10 or 90 percent task, balanced accuracy decreases by 5--6 points; a 30-s rest calibration is unaffected. We encourage subject-wise evaluation, comparing to condition-aware baselines, controlling for artefacts, and normalising with calibration data.}
 
-\onecolumn \maketitle \normalsize \setcounter{footnote}{0} \vfill
-\begingroup\renewcommand{\thefootnote}{}\footnotetext{\hspace*{-2.1em}Accepted at the 16th International Conference on Pattern Recognition Applications and Methods (ICPRAM 2027). This is an extended version of the conference paper.\\ Code: {\footnotesize\texttt{github.com/ImSpxrsh/stew-shortcut-audit}}}\endgroup
+\onecolumn \maketitle \thispagestyle{icpram}\normalsize \setcounter{footnote}{0} \vfill
+\begingroup\renewcommand{\thefootnote}{}\footnotetext{\hspace*{-2.1em}This is an extended version of the conference paper.\\ Code: {\footnotesize\href{https://github.com/ImSpxrsh/stew-shortcut-audit}{\texttt{github.com/ImSpxrsh/stew-shortcut-audit}}}}\endgroup
 
 \section{\uppercase{Introduction}}
 \label{sec:introduction}
